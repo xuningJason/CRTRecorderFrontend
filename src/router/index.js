@@ -100,6 +100,19 @@ export const constantRoutes = [
         meta: { title: '用户管理', icon: 'user' }
       }
     ]
+  },
+  {
+    path: '/taskManagement',
+    component: Layout,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'task',
+        component: () => import('@/views/task'),
+        name: 'TaskManagement',
+        meta: { title: '任务管理', icon: 'task' }
+      }
+    ]
   }
 ]
 

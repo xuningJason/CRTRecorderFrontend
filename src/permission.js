@@ -17,7 +17,6 @@ const isWhiteList = (path) => {
 
 router.beforeEach((to, from, next) => {
   NProgress.start()
-  console.log("from-is:" + from.path + ";to-is:" + to.path)
   if (getToken()) {
     to.meta.title && store.dispatch('settings/setTitle', to.meta.title)
     /* has token*/
@@ -35,8 +34,6 @@ router.beforeEach((to, from, next) => {
           // router.addRoutes(accessRoutes) // 动态添加可访问路由表
            // hack方法 确保addRoutes已完成
         })
-        console.log(to.path)
-        console.log(router.currentRoute)
         next()
       }).catch(err => {
         next({ path: '/login' })

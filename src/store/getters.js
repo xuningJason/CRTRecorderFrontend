@@ -9,6 +9,7 @@ const getters = {
   avatar: state => state.user.avatar,
   name: state => state.user.name,
   editable: state => state.user.editable,
+  employee: state => state.user.employee,
   phoneNumber: state => state.user.phoneNumber,
   introduction: state => state.user.introduction,
   roles: state => state.user.roles,

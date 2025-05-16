@@ -33,7 +33,7 @@ export default {
     components: { SidebarItem, Logo },
     computed: {
         ...mapState(["settings"]),
-        ...mapGetters(["sidebarRouters", "sidebar", "editable"]),
+        ...mapGetters(["sidebarRouters", "sidebar", "editable", "employee"]),
         activeMenu() {
             const route = this.$route;
             const { meta, path } = route;
@@ -60,7 +60,7 @@ export default {
     },
     created() {
         this.sideRouters = this.sidebarRouters.filter(item => {
-            return item.path !== '/management' || (item.path === '/management' && this.editable)
+            return (item.path !== '/management' && item.path !== '/taskManagement') || (item.path === '/management' && this.editable)  || (item.path === '/taskManagement' && (this.employee || this.editable))
         })
     }
 };

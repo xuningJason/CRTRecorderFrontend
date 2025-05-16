@@ -12,7 +12,8 @@ const user = {
     avatar: '',
     roles: [],
     permissions: [],
-    editable: false
+    editable: false,
+    employee: false
   },
 
   mutations: {
@@ -36,6 +37,9 @@ const user = {
     },
     SET_EDITABLE: (state, editable) => {
       state.editable = editable
+    },
+    SET_EMPLOYEE: (state, employee) => {
+      state.employee = employee
     },
     SET_PHONE: (state, phone) => {
       state.phoneNumber = phone
@@ -72,6 +76,7 @@ const user = {
           //   commit('SET_ROLES', ['ROLE_DEFAULT'])
           // }
           commit('SET_EDITABLE', user.editAble)
+          commit('SET_EMPLOYEE', user.employee)
           commit('SET_PHONE', user.phoneNumber)
           commit('SET_ID', user.userId)
           commit('SET_NAME', user.userName)
