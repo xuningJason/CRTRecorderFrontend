@@ -21,12 +21,14 @@ export function deleteTask(id) {
 }
 
 // 获取任务列表
-export function getTasksByStatus(status) {
+export function getTasksByStatus(status, startTime, endTime) {
     return request({
         url: '/getTasksByStatus',
         method: 'get',
         params: {
-            status
+            status,
+            startTime,
+            endTime
         }
     })
 }

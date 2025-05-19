@@ -38,6 +38,15 @@
                 </template>
             </el-table-column>
             <el-table-column
+                label="员工权限"
+                prop="employee"
+                align="center"
+            >
+                <template slot-scope="scope">
+                    <el-switch v-model="scope.row.employee" :disabled="!editable" active-color="#13ce66" inactive-color="#ff4949" @change="changeEmployee($event, scope.row._id, scope.$index)"></el-switch>
+                </template>
+            </el-table-column>
+            <el-table-column
                 label="操作"
                 align="center"
             >
@@ -62,7 +71,7 @@
 </template>
 
 <script>
-import { getUserList, updataUserEditable, updateUserAmountLimit, deleteUserById } from '@/api/login'
+import { getUserList, updataUserEditable, updateUserAmountLimit, deleteUserById, updateUserEmployee } from '@/api/login'
 import { mapGetters } from 'vuex';
 export default {
     name: 'UserManage',
@@ -113,12 +122,10 @@ export default {
             return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
         },
         async changeEditAble(val, id, index) {
-            console.log(val, index)
             const param = {
                 editable: val,
                 id
             }
-            console.log(param)
             try {
                 updataUserEditable(param).then(res => {
                     this.$message.success('编辑成功')
@@ -134,6 +141,26 @@ export default {
                 this.$set(this.tableData, index, obj)
             }
 
+        },
+        async changeEmployee(val, id, index) {
+            const param = {
+                employee: val,
+                id
+            }
+            try {
+                updateUserEmployee(param).then(res => {
+                    this.$message.success('编辑成功')
+                }).catch(err => {
+                    const obj = JSON.parse(JSON.stringify(this.tableData[index]))
+                    obj.employee = !val
+                    this.$set(this.tableData, index, obj)
+                })
+            } catch(err) {
+                this.$message.error('编辑失败')
+                const obj = JSON.parse(JSON.stringify(this.tableData[index]))
+                obj.employee = !val
+                this.$set(this.tableData, index, obj)
+            }
         },
         updateLimit(index, id, amountLimit) {
             this.dialogVisible = true

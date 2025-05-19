@@ -34,6 +34,15 @@ export function updataUserEditable(data) {
   })
 }
 
+// 编辑用户的员工权限
+export function updateUserEmployee(data) {
+  return request({
+    url: '/updateEmployee',
+    method: 'post',
+    data
+  })
+}
+
 // 编辑用户的限额值
 export function updateUserAmountLimit(data) {
   return request({

@@ -1,5 +1,9 @@
 <template>
     <div class="app-container">
+        <div class="search-box">
+            <span>节点时间：</span>
+            <el-date-picker v-model="searchDoneTime" type="year" placeholder="请选择时间节点" :clearable="false" value-format="yyyy" @change="changeDoneTime"></el-date-picker>
+        </div>
         <div class="task-box">
             <div class="task-b task-box-l">
                 <div class="task-b-title">已完成任务</div>
@@ -9,8 +13,11 @@
                             <el-tooltip class="tool-item" effect="dark" :content="item.taskName" placement="top">
                                 <div class="new-item-name">{{ item.taskName }}</div>
                             </el-tooltip>
-                            <div class="new-item-type" :style="{'color': getColor(item.type)}">{{ item.typeName }}</div>
-                            <div class="new-item-time">{{ item.doneTime }}</div>
+                            <div class="new-item-type" :style="{'color': getColor(item.type)}">
+                                <span>{{ item.typeName }}</span>
+                                <img src="../assets/images/golden.svg" v-for="m in item.star" alt="">
+                            </div>
+                            <div class="new-item-time">{{ handleTimeView(item.doneTime) }}</div>
                         </div>
                         <div class="done-user">{{ item.userId.userName }}</div>
                     </div>
@@ -24,8 +31,11 @@
                             <el-tooltip class="tool-item" effect="dark" :content="item.taskName" placement="top">
                                 <div class="new-item-name">{{ item.taskName }}</div>
                             </el-tooltip>
-                            <div class="new-item-type" :style="{'color': getColor(item.type)}">{{ item.typeName }}</div>
-                            <div class="new-item-time">{{ item.doneTime }}</div>
+                            <div class="new-item-type" :style="{'color': getColor(item.type)}">
+                                <span style="padding-right: 6px;">{{ item.typeName }}</span>
+                                <img src="../assets/images/golden.svg" v-for="m in item.star" alt="">
+                            </div>
+                            <div class="new-item-time">{{ handleTimeView(item.doneTime) }}</div>
                         </div>
                         <div class="task-new-item-r">
                             <el-button type="danger" icon="el-icon-close" circle @click.stop="deleteTaskItem(item._id)"></el-button>
@@ -45,17 +55,33 @@
                 <div class="task-a-title">进行中任务</div>
                 <div class="task-a-b">
                     <div v-for="item in doingTaskList" :key="item.userId" class="task-a-box">
-                        <div class="task-a-box-title">{{ item.userName }}</div>
+                        <div class="task-a-box-title">
+                            <span class="user-name-title">{{ item.userName }}</span>
+                            <div class="star-box">
+                                <div class="golden-box star-box-item">
+                                    <img src="../assets/images/golden.svg" alt="">
+                                    <span>{{ item.golden }}</span>
+                                </div>
+                                <div class="silver-box star-box-item">
+                                    <img src="../assets/images/silver.svg" alt="">
+                                    <span>{{ item.silver }}</span>
+                                </div>
+                            </div>
+                        </div>
                         <div class="employee-task">
                             <div class="employee-task-item" v-for="ele in item.taskList" :style="{'borderColor': getColor(ele.type)}" :key="ele._id">
                                 <div class="employee-item-l">
                                     <el-tooltip class="tool-item" effect="dark" :content="ele.taskName" placement="top">
                                         <div class="new-item-name">{{ ele.taskName }}</div>
                                     </el-tooltip>
-                                    <div class="new-item-type" :style="{'color': getColor(ele.type)}">{{ ele.typeName }}</div>
-                                    <div class="new-item-time">{{ ele.doneTime }}</div>
+                                    <div class="new-item-type" :style="{'color': getColor(ele.type)}">
+                                        <span style="padding-right: 6px;white-space: nowrap;">{{ ele.typeName }}</span>
+                                        <img src="../assets/images/golden.svg" v-for="m in ele.star" alt="">
+                                    </div>
+                                    <div class="new-item-time">{{ handleTimeView(ele.doneTime) }}</div>
                                 </div>
                                 <div class="employee-item-r">
+                                    <el-button type="primary" icon="el-icon-sort" class="exchange-btn" circle @click.stop="exchangeTask(ele)"></el-button>
                                     <el-button type="success" icon="el-icon-check" circle @click.stop="successTask(ele)"></el-button>
                                     <el-button type="danger" icon="el-icon-close" circle @click.stop="backTask(ele)"></el-button>
                                 </div>
@@ -68,6 +94,14 @@
                     <div class="task-type-box" v-for="item in taskTypeDict" :key="item.id">
                         <div class="color-box" :style="{'background': item.color}"></div>
                         <span style="color: #333">{{ item.name }}</span>
+                    </div>
+                    <div class="task-type-box">
+                        <img src="../assets/images/golden.svg" alt="">
+                        <span style="color: 333;">已完成任务金币总数</span>
+                    </div>
+                    <div class="task-type-box">
+                        <img src="../assets/images/silver.svg" alt="">
+                        <span style="color: 333;">进行中任务金币总数</span>
                     </div>
                 </div>
             </div>
@@ -96,6 +130,19 @@
                 </el-form-item>
                 <el-form-item label="时间节点：" prop="doneTime">
                     <el-date-picker v-model="form.doneTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
+                </el-form-item> 
+                <el-form-item class="star-form-item" prop="star">
+                    <span slot="label">
+                        <img src="../assets/images/golden.svg" alt="">
+                    </span>
+                    <el-select v-model="form.star">
+                        <el-option
+                            v-for="item in starList"
+                            :key="item"
+                            :label="item"
+                            :value="item"
+                        ></el-option>
+                    </el-select>
                 </el-form-item>
                 <!-- <el-form-item label="执行人：">
                     <el-select v-model="form.userId" placeholder="请选择执行人"></el-select>
@@ -141,6 +188,19 @@
                         ></el-option>
                     </el-select>
                 </el-form-item>
+                <el-form-item class="star-form-item">
+                    <span slot="label">
+                        <img src="../assets/images/golden.svg" alt="">
+                    </span>
+                    <el-select v-model="updateForm.star" disabled>
+                        <el-option
+                            v-for="item in starList"
+                            :key="item"
+                            :label="item"
+                            :value="item"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
             </el-form> 
             <span slot="footer" class="dialog-footer">
                 <el-button @click="closeUpdateTask">取 消</el-button>
@@ -158,6 +218,7 @@ export default {
     name: 'TaskManagement',
     data() {
         return {
+            starList: [1, 2, 3, 4, 5],
             dialogTitle: '',
             dialogVisible: false,
             updateVisible: false,
@@ -176,25 +237,29 @@ export default {
             form: {
                 taskName: '',
                 type: 0,
-                doneTime: ''
+                doneTime: '',
+                star: 1
             },
             updateForm: {
                 taskName: '',
                 type: '',
                 doneTime: '',
-                userId: ''
+                userId: '',
+                star: 1
             },
             rules: {
                 taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
                 type: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
-                doneTime: [{ required: true, message: '请选择时间节点', trigger: 'change' }]
+                doneTime: [{ required: true, message: '请选择时间节点', trigger: 'change' }],
+                star: [{ required: true, message: '请选择金币', trigger: 'change' }]
             },
             updateRules: {
                 taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
                 type: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
                 doneTime: [{ required: true, message: '请选择时间节点', trigger: 'change' }],
                 userId: [{ required: true, message: '请选择执行人', trigger: 'change' }]
-            }
+            },
+            searchDoneTime: new Date().getFullYear().toString()
         }
     },
     computed: {
@@ -203,16 +268,34 @@ export default {
         ])
     },
     created() {
-        this.getEmployees().then(() => {
-            this.getDoingTask()
-            this.getDoneTask()
+        this.getEmployees().then(async () => {
+            await this.getDoneTask()
+            await this.getDoingTask()
         })
         this.getNewTask()
     },
     methods: {
+        async changeDoneTime(v) {
+            await this.getDoneTask()
+            await this.getDoingTask()
+            this.getNewTask()
+        },
+        handleTimeView(time) {
+            const date = new Date(time)
+            const year = date.getFullYear()
+            const month = String(date.getMonth() + 1).padStart(2, '0')
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        },
         async getTaskDetail(id) {
             const { data } = await getTaskDetail(id)
             this.updateForm = data
+        },
+        async exchangeTask(item) {
+            await this.getTaskDetail(item._id)
+            this.updateVisible = true
+            this.dialogTitle = "分配任务"
+            this.$refs.updateForm?.clearValidate()
         },
         sureUpdateTask() {
             this.$refs.updateForm.validate(async v => {
@@ -241,7 +324,7 @@ export default {
             await this.getTaskDetail(this.selectId)
             this.updateVisible = true
             this.dialogTitle = "分配任务"
-            this.$refs.updateForm.clearValidate()
+            this.$refs.updateForm?.clearValidate()
         },
         backTask(form) {
             this.$confirm('是否将任务退回至待分配？', '提示', {
@@ -264,7 +347,7 @@ export default {
             this.$confirm('请确认任务是否已完成？', '提示', {
                 confirmButtonText: '确定',
                 cancelButtonText: '取消',
-                type: 'error'
+                type: 'success'
             }).then(async () => {
                 const obj = {
                     status: 2,
@@ -273,8 +356,8 @@ export default {
                     doneTime: form.doneTime
                 }
                 await updateTask(obj)
-                this.getDoneTask()
-                this.getDoingTask()
+                await this.getDoneTask()
+                await this.getDoingTask()
             })
         },
         selectNewItem(id) {
@@ -289,7 +372,13 @@ export default {
         },
         async getEmployees() {
             const { data } = await getUserList()
-            this.userList = data.filter(item => item.employee)
+            this.userList = data.filter(item => item.employee).map(m => {
+                return {
+                    ...m,
+                    golden: 0,
+                    silver: 0
+                }
+            })
         },
         deleteTaskItem(id) {
             this.$confirm('删除任务后不能恢复，是否继续？', '提示', {
@@ -313,11 +402,24 @@ export default {
             })
         },
         async getNewTask() {
-            const { data } = await getTasksByStatus(0)
+            const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
+            const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
+            const { data } = await getTasksByStatus(0, startTime, endTime)
             this.todoTaskList = data
         },
         async getDoingTask() {
-            const { data } = await getTasksByStatus(1)
+            const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
+            const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
+            const { data } = await getTasksByStatus(1, startTime, endTime)
+            this.userList.forEach(item => {
+                item.silver = 0
+            })
+            data.forEach(item => {
+                const ele = this.userList.find(m => m._id === item.userId._id)
+                if (ele) {
+                    ele.silver += item.star
+                }
+            })
             this.doingTaskList = this.userList.map(item => {
                 const list = data.filter(m => m.userId._id === item._id)
                 item.taskList = list
@@ -328,8 +430,18 @@ export default {
             })
         },
         async getDoneTask() {
-            const { data } = await getTasksByStatus(2)
+            const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
+            const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
+            const { data } = await getTasksByStatus(2, startTime, endTime)
             this.doneTaskList = data
+            this.userList.forEach(item => {
+                item.golden = 0
+            })
+            this.doneTaskList.forEach(item => {
+                const ele = this.userList.find(m => m._id === item.userId._id)
+                ele.golden += item.star
+            })
+
         },
         closeAddTask() {
             Object.assign(this.$data.form, this.$options.data().form)
@@ -347,10 +459,17 @@ export default {
     .app-container{
         display: flex;
         align-items: center;
+        padding-top: 60px;
+        position: relative;
+        .search-box{
+            height: 40px;
+            position: absolute;
+            top: 10px;
+        }
         .task-box{
             height: 100%;
-            width: 600px;
-            margin-right: 20px;
+            width: 500px;
+            margin-right: 10px;
             display: flex;
             .task-b{
                 width: 50%;
@@ -389,10 +508,23 @@ export default {
                         justify-content: space-between;
                         padding: 10px;
                         margin-bottom: 10px;
+                        box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 10px 0px;
+                        &:last-child{
+                            margin-bottom: 0;
+                        }
                         .task-done-item-l{
                             display: flex;
                             justify-content: space-between;
                             flex-direction: column;
+                            .new-item-type{
+                                display: flex;
+                                align-items: center;
+                                img{
+                                    width: 12px;
+                                    height: 12px;
+                                    margin-left: 4px;
+                                }
+                            }
                         }
                         .done-user{
                             width: 80px;
@@ -420,6 +552,9 @@ export default {
                             padding: 10px;
                             justify-content: space-between;
                             cursor: pointer;
+                            &:last-child{
+                                margin-bottom: 0;
+                            }
                             &.selected{
                                 border-color: rgb(64, 158, 255);
                             }
@@ -435,6 +570,13 @@ export default {
                                 .new-item-type{
                                     font-size: 16px;
                                     color: #F56C6C;
+                                    display: flex;
+                                    align-items: center;
+                                    img{
+                                        width: 12px;
+                                        height: 12px;
+                                        margin-left: 4px;
+                                    }
                                 }
                                 .new-item-time{
                                     font-size: 16px;
@@ -472,13 +614,13 @@ export default {
             }
         }
         .task-allocation{
-            width: calc(100% - 620px);
+            width: calc(100% - 510px);
             height: 100%;
             display: flex;
             .task-a-l{
                 width: 40px;
                 height: 100%;
-                margin-right: 20px;
+                margin-right: 10px;
                 display: flex;
                 align-items: center;
                 .send-right-btn{
@@ -505,7 +647,7 @@ export default {
                 }
             }
             .task-a-r{
-                width: calc(100% - 60px);
+                width: calc(100% - 50px);
                 height: 100%;
                 border-radius: 8px;
                 border: 1px solid #DCDFE6;
@@ -527,11 +669,39 @@ export default {
                         flex: 1;
                         .task-a-box-title{
                             height: 40px;
-                            text-align: center;
-                            line-height: 40px;
                             border-bottom: 1px solid #E4E7ED;
                             border-right: 1px solid #E4E7ED;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
                             font-weight: 550;
+                            .user-name-title{
+                                margin-right: 18px;
+                            }
+                            .star-box{
+                                display: flex;
+                                align-items: center;
+                                .star-box-item{
+                                    display: flex;
+                                    align-items: center;
+                                    margin-right: 20px;
+                                    &:last-child{
+                                        margin-right: 0;
+                                        span{
+                                            color: #dbdbdb;
+                                        }
+                                    }
+                                    img{
+                                        width: 14px;
+                                        height: 14px;
+                                        margin-right: 10px;
+                                    }
+                                    span{
+                                        font-size: 14px;
+                                        color: #F4D32A;
+                                    }
+                                }
+                            }
                         }
                         .employee-task{
                             height: calc(100% - 40px);
@@ -549,14 +719,27 @@ export default {
                                 justify-content: space-between;
                                 border-radius: 4px;
                                 border: 2px solid #ffffff;
+                                box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 10px 0px;
+                                &:last-child{
+                                    margin-bottom: 0;
+                                }
                                 .employee-item-l{
-                                    width: calc(100% - 90px);
+                                    width: calc(100% - 106px);
                                     display: flex;
                                     justify-content: space-between;
                                     flex-direction: column;
+                                    .new-item-type{
+                                        display: flex;
+                                        align-items: center;
+                                        img{
+                                            width: 12px;
+                                            height: 12px;
+                                            margin-left: 4px;
+                                        }
+                                    }
                                 }
                                 .employee-item-r{
-                                    width: 80px;
+                                    width: 106px;
                                     display: flex;
                                     align-items: center;
                                     justify-content: flex-end;
@@ -567,6 +750,15 @@ export default {
                                         align-items: center;
                                         justify-content: center;
                                         font-size: 20px;
+                                        margin-left: 8px;
+                                        &:first-child{
+                                            margin-left: 0;
+                                        }
+                                        &.exchange-btn{
+                                            ::v-deep .el-icon-sort{
+                                                transform: rotate(90deg);
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -594,6 +786,12 @@ export default {
                             margin-left: 20px;
                             margin-right: 10px;
                         }
+                        img{
+                            width: 30px;
+                            height: 30px;
+                            margin-left: 20px;
+                            margin-right: 10px;
+                        }
                     }
                 }
             }
@@ -612,6 +810,21 @@ export default {
                     width: calc(100% - 100px);
                     .el-input, .el-select{
                         width: 100%;
+                    }
+                }
+                &.star-form-item{
+                    .el-form-item__label{
+                        height: 36px;
+                        display: flex;
+                        justify-content: flex-end;
+                        span{
+                            display: block;
+                            height: 36px;
+                        }
+                        img{
+                            width: 36px;
+                            height: 36px;
+                        }
                     }
                 }
             }
