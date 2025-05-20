@@ -10,13 +10,16 @@
                 <div class="task-b-l-con">
                     <div class="task-done-item" v-for="item in doneTaskList" :key="item._id">
                         <div class="task-done-item-l">
-                            <el-tooltip class="tool-item" effect="dark" :content="item.taskName" placement="top">
-                                <div class="new-item-name">{{ item.taskName }}</div>
+                            <el-tooltip class="tool-item" effect="dark" :content="item.projectName" placement="top">
+                                <div class="new-item-name">{{ item.projectName }}</div>
                             </el-tooltip>
                             <div class="new-item-type" :style="{'color': getColor(item.type)}">
                                 <span>{{ item.typeName }}</span>
                                 <img src="../assets/images/golden.svg" v-for="m in item.star" alt="">
                             </div>
+                            <el-tooltip class="tool-item" effect="dark" :content="item.taskName" placement="top">
+                                <div class="new-item-name">{{ item.taskName }}</div>
+                            </el-tooltip>
                             <div class="new-item-time">{{ handleTimeView(item.doneTime) }}</div>
                         </div>
                         <div class="done-user">{{ item.userId.userName }}</div>
@@ -28,13 +31,16 @@
                 <div class="task-b-r-con">
                     <div class="task-new-item" v-for="item in todoTaskList" :class="{'selected': item._id === selectId}" :key="item._id" @click="selectNewItem(item._id)">
                         <div class="task-new-item-l">
-                            <el-tooltip class="tool-item" effect="dark" :content="item.taskName" placement="top">
-                                <div class="new-item-name">{{ item.taskName }}</div>
+                            <el-tooltip class="tool-item" effect="dark" :content="item.projectName" placement="top">
+                                <div class="new-item-name">{{ item.projectName }}</div>
                             </el-tooltip>
                             <div class="new-item-type" :style="{'color': getColor(item.type)}">
                                 <span style="padding-right: 6px;">{{ item.typeName }}</span>
                                 <img src="../assets/images/golden.svg" v-for="m in item.star" alt="">
                             </div>
+                            <el-tooltip class="tool-item" effect="dark" :content="item.taskName" placement="top">
+                                <div class="new-item-name">{{ item.taskName }}</div>
+                            </el-tooltip>
                             <div class="new-item-time">{{ handleTimeView(item.doneTime) }}</div>
                         </div>
                         <div class="task-new-item-r">
@@ -71,13 +77,16 @@
                         <div class="employee-task">
                             <div class="employee-task-item" v-for="ele in item.taskList" :style="{'borderColor': getColor(ele.type)}" :key="ele._id">
                                 <div class="employee-item-l">
-                                    <el-tooltip class="tool-item" effect="dark" :content="ele.taskName" placement="top">
-                                        <div class="new-item-name">{{ ele.taskName }}</div>
+                                    <el-tooltip class="tool-item" effect="dark" :content="ele.projectName" placement="top">
+                                        <div class="new-item-name">{{ ele.projectName }}</div>
                                     </el-tooltip>
                                     <div class="new-item-type" :style="{'color': getColor(ele.type)}">
                                         <span style="padding-right: 6px;white-space: nowrap;">{{ ele.typeName }}</span>
                                         <img src="../assets/images/golden.svg" v-for="m in ele.star" alt="">
                                     </div>
+                                    <el-tooltip class="tool-item" effect="dark" :content="ele.taskName" placement="top">
+                                        <div class="new-item-name">{{ ele.taskName }}</div>
+                                    </el-tooltip>
                                     <div class="new-item-time">{{ handleTimeView(ele.doneTime) }}</div>
                                 </div>
                                 <div class="employee-item-r">
@@ -115,8 +124,8 @@
             destroy-on-close
         >
             <el-form :model="form" ref="form" :rules="rules">
-                <el-form-item label="任务名称：" prop="taskName">
-                    <el-input clearable v-model="form.taskName"></el-input>
+                <el-form-item label="项目名称：" prop="projectName">
+                    <el-input v-model="form.projectName" clearable></el-input>
                 </el-form-item>
                 <el-form-item label="任务类型：" prop="type">
                     <el-select v-model="form.type">
@@ -127,6 +136,9 @@
                             :value="item.id"
                         ></el-option>
                     </el-select>
+                </el-form-item>
+                <el-form-item label="任务名称：" prop="taskName">
+                    <el-input clearable v-model="form.taskName"></el-input>
                 </el-form-item>
                 <el-form-item label="时间节点：" prop="doneTime">
                     <el-date-picker v-model="form.doneTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
@@ -162,8 +174,8 @@
             destroy-on-close
         >
             <el-form :model="updateForm" ref="updateForm" :rules="updateRules">
-                <el-form-item label="任务名称：" prop="taskName">
-                    <el-input clearable disabled v-model="updateForm.taskName"></el-input>
+                <el-form-item label="项目名称：" prop="projectName">
+                    <el-input v-model="updateForm.projectName" disabled></el-input>
                 </el-form-item>
                 <el-form-item label="任务类型：" prop="type">
                     <el-select v-model="updateForm.type" disabled>
@@ -174,6 +186,9 @@
                             :value="item.id"
                         ></el-option>
                     </el-select>
+                </el-form-item>
+                <el-form-item label="任务名称：" prop="taskName">
+                    <el-input clearable disabled v-model="updateForm.taskName"></el-input>
                 </el-form-item>
                 <el-form-item label="时间节点：" prop="doneTime">
                     <el-date-picker v-model="updateForm.doneTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
@@ -235,12 +250,14 @@ export default {
                 { id: 4, name: '运营', color: '#047f03' }
             ],
             form: {
+                projectName: '',
                 taskName: '',
-                type: 0,
+                type: 3,
                 doneTime: '',
                 star: 1
             },
             updateForm: {
+                projectName: '',
                 taskName: '',
                 type: '',
                 doneTime: '',
@@ -248,12 +265,14 @@ export default {
                 star: 1
             },
             rules: {
+                projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
                 taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
                 type: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
                 doneTime: [{ required: true, message: '请选择时间节点', trigger: 'change' }],
                 star: [{ required: true, message: '请选择金币', trigger: 'change' }]
             },
             updateRules: {
+                projectName: [{ required: true, message: '请输入项目名称', trigger: 'blur' }],
                 taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
                 type: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
                 doneTime: [{ required: true, message: '请选择时间节点', trigger: 'change' }],
@@ -500,7 +519,7 @@ export default {
                     .task-done-item{
                         width: calc(100% - 20px);
                         margin-left: 10px;
-                        height: 80px;
+                        height: 100px;
                         border-radius: 4px;
                         border: 1px solid #67C23A;
                         display: flex;
@@ -516,6 +535,12 @@ export default {
                             display: flex;
                             justify-content: space-between;
                             flex-direction: column;
+                            .new-item-name{
+                                font-weight: 550;
+                                white-space: nowrap;
+                                text-overflow: ellipsis;
+                                overflow: hidden;
+                            }
                             .new-item-type{
                                 display: flex;
                                 align-items: center;
@@ -542,7 +567,7 @@ export default {
                             width: calc(100% - 20px);
                             margin-left: 10px;
                             margin-bottom: 10px;
-                            height: 80px;
+                            height: 100px;
                             background-color: rgba(64, 158, 255, .1);
                             border-radius: 8px;
                             border: 1px solid #E4E7ED;
@@ -566,6 +591,9 @@ export default {
                                 justify-content: space-around;
                                 .new-item-name{
                                     font-weight: 550;
+                                    white-space: nowrap;
+                                    text-overflow: ellipsis;
+                                    overflow: hidden;
                                 }
                                 .new-item-type{
                                     font-size: 16px;
@@ -711,7 +739,7 @@ export default {
                             .employee-task-item{
                                 width: calc(100% - 20px);
                                 margin-left: 10px;
-                                height: 80px;
+                                height: 100px;
                                 margin-bottom: 10px;
                                 padding: 10px;
                                 display: flex;
@@ -728,6 +756,12 @@ export default {
                                     display: flex;
                                     justify-content: space-between;
                                     flex-direction: column;
+                                    .new-item-name{
+                                        white-space: nowrap;
+                                        overflow: hidden;
+                                        text-overflow: ellipsis;
+                                        font-weight: 550;
+                                    }
                                     .new-item-type{
                                         display: flex;
                                         align-items: center;
