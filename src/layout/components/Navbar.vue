@@ -25,6 +25,10 @@
           <el-dropdown-item @click.native="setting = true">
             <span>布局设置</span>
           </el-dropdown-item>
+
+          <el-dropdown-item @click.native="logoutSys">
+            <span>退出登录</span>
+          </el-dropdown-item>
           
         </el-dropdown-menu>
       </el-dropdown>
@@ -81,7 +85,7 @@ export default {
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },
-    logout() {
+    logoutSys() {
       this.$confirm('确定注销并退出系统吗？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',

@@ -44,6 +44,7 @@
                             <div class="new-item-time">{{ handleTimeView(item.doneTime) }}</div>
                         </div>
                         <div class="task-new-item-r">
+                            <el-button type="primary" icon="el-icon-edit" circle @click.stop="editTask(item._id)"></el-button>
                             <el-button type="danger" icon="el-icon-close" circle @click.stop="deleteTaskItem(item._id)"></el-button>
                         </div>
                     </div>
@@ -116,7 +117,7 @@
             </div>
         </div>
         <el-dialog
-            title="新增任务"
+            :title="dialogTitle"
             :visible.sync="dialogVisible"
             :close-on-click-modal="false"
             :center="true"
@@ -166,7 +167,7 @@
             </span>
         </el-dialog>
         <el-dialog
-            :title="dialogTitle"
+            title="分配任务"
             :visible.sync="updateVisible"
             :close-on-click-modal="false"
             :center="true"
@@ -234,7 +235,7 @@ export default {
     data() {
         return {
             starList: [1, 2, 3, 4, 5],
-            dialogTitle: '',
+            dialogTitle: '新增任务',
             dialogVisible: false,
             updateVisible: false,
             doneTaskList: [],
@@ -313,7 +314,6 @@ export default {
         async exchangeTask(item) {
             await this.getTaskDetail(item._id)
             this.updateVisible = true
-            this.dialogTitle = "分配任务"
             this.$refs.updateForm?.clearValidate()
         },
         sureUpdateTask() {
@@ -336,13 +336,11 @@ export default {
         closeUpdateTask() {
             this.updateVisible = false
             this.$refs.updateForm.clearValidate()
-            this.dialogTitle = ''
         },
         async deliverTask() {
             if (!this.selectId) return
             await this.getTaskDetail(this.selectId)
             this.updateVisible = true
-            this.dialogTitle = "分配任务"
             this.$refs.updateForm?.clearValidate()
         },
         backTask(form) {
@@ -410,13 +408,35 @@ export default {
                 this.getNewTask()
             })
         },
+        async editTask(id) {
+            this.dialogTitle = '编辑任务'
+            const { data } = await getTaskDetail(id)
+            this.form = data
+            this.dialogVisible = true
+        },
         sureAddTask() {
             this.$refs.form.validate(async v => {
                 if (v) {
-                    const form = JSON.parse(JSON.stringify(this.form))
-                    await createTask(form)
-                    this.closeAddTask()
-                    this.getNewTask()
+                    if (this.dialogTitle === '新增任务') {
+                        const form = JSON.parse(JSON.stringify(this.form))
+                        await createTask(form)
+                        this.closeAddTask()
+                        this.getNewTask()
+                    } else {
+                        const form = JSON.parse(JSON.stringify(this.form))
+                        const param = {
+                            id: form._id,
+                            star: form.star,
+                            status: 0,
+                            projectName: form.projectName,
+                            taskName: form.taskName,
+                            doneTime: form.doneTime,
+                            type: form.type
+                        }
+                        await updateTask(param)
+                        this.closeAddTask()
+                        this.getNewTask()
+                    }
                 }
             })
         },
@@ -468,6 +488,7 @@ export default {
             this.dialogVisible = false
         },
         addTask() {
+            this.dialogTitle = '新增任务'
             this.dialogVisible = true
         }
     }
@@ -614,7 +635,9 @@ export default {
                             .task-new-item-r{
                                 width: 40px;
                                 display: flex;
-                                justify-content: flex-end;
+                                justify-content: center;
+                                align-items: flex-end;
+                                flex-direction: column;
                                 .el-button{
                                     width: 30px;
                                     height: 30px;
@@ -622,6 +645,10 @@ export default {
                                     align-items: center;
                                     justify-content: center;
                                     font-size: 20px;
+                                    margin-left: 0;
+                                    &:first-child{
+                                        margin-bottom: 10px;
+                                    }
                                 }
                             }
                         }
