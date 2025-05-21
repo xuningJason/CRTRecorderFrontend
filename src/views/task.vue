@@ -501,6 +501,7 @@ export default {
         align-items: center;
         padding-top: 60px;
         position: relative;
+        overflow: hidden;
         .search-box{
             height: 40px;
             position: absolute;
@@ -553,6 +554,7 @@ export default {
                             margin-bottom: 0;
                         }
                         .task-done-item-l{
+                            width: calc(100% - 80px);
                             display: flex;
                             justify-content: space-between;
                             flex-direction: column;
@@ -722,6 +724,7 @@ export default {
                     display: flex;
                     .task-a-box{
                         flex: 1;
+                        min-width: 0;
                         .task-a-box-title{
                             height: 40px;
                             border-bottom: 1px solid #E4E7ED;

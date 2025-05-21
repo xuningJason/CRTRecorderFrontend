@@ -60,7 +60,7 @@ export default {
     },
     created() {
         this.sideRouters = this.sidebarRouters.filter(item => {
-            return (item.path !== '/management' && item.path !== '/taskManagement') || (item.path === '/management' && this.editable)  || (item.path === '/taskManagement' && (this.editable))
+            return (item.path !== '/management' && item.path !== '/taskManagement') || (item.path === '/management' && this.editable)  || (item.path === '/taskManagement' && (this.editable || this.employee))
         })
     }
 };
