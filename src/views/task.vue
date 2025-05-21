@@ -513,7 +513,7 @@ export default {
             margin-right: 10px;
             display: flex;
             .task-b{
-                width: 50%;
+                width: calc(50% - 5px);
                 height: 100%;
                 border-radius: 8px;
                 border: 1px solid #DCDFE6;
