@@ -28,6 +28,11 @@
             </div>
             <div class="task-b task-box-r">
                 <div class="task-b-title">待分配任务</div>
+                <div class="task-b-search-box">
+                    <el-input placeholder="请输入项目名称" v-model="projectName" @keyup.enter.native="searchTodoTask">
+                        <el-button slot="append" icon="el-icon-search" @click="searchTodoTask"></el-button>
+                    </el-input>
+                </div>
                 <div class="task-b-r-con">
                     <div class="task-new-item" v-for="item in todoTaskList" :class="{'selected': item._id === selectId}" :key="item._id" @click="selectNewItem(item._id)">
                         <div class="task-new-item-l">
@@ -250,6 +255,7 @@ export default {
                 { id: 3, name: '调试', color: '#00969f' },
                 { id: 4, name: '运营', color: '#047f03' }
             ],
+            projectName: '',
             form: {
                 projectName: '',
                 taskName: '',
@@ -440,16 +446,22 @@ export default {
                 }
             })
         },
+        async searchTodoTask() {
+            const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
+            const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
+            const { data } = await getTasksByStatus(0, startTime, endTime, this.projectName)
+            this.todoTaskList = data
+        },
         async getNewTask() {
             const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
             const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
-            const { data } = await getTasksByStatus(0, startTime, endTime)
+            const { data } = await getTasksByStatus(0, startTime, endTime, null)
             this.todoTaskList = data
         },
         async getDoingTask() {
             const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
             const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
-            const { data } = await getTasksByStatus(1, startTime, endTime)
+            const { data } = await getTasksByStatus(1, startTime, endTime, null)
             this.userList.forEach(item => {
                 item.silver = 0
             })
@@ -471,7 +483,7 @@ export default {
         async getDoneTask() {
             const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
             const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
-            const { data } = await getTasksByStatus(2, startTime, endTime)
+            const { data } = await getTasksByStatus(2, startTime, endTime, null)
             this.doneTaskList = data
             this.userList.forEach(item => {
                 item.golden = 0
@@ -582,8 +594,31 @@ export default {
                     }
                 }
                 &.task-box-r{
+                    .task-b-search-box{
+                        height: 36px;
+                        display: flex;
+                        align-items: center;
+                        .el-input{
+                            ::v-deep .el-input__inner{
+                                border-radius: 0;
+                                border-top: none;
+                                border-left: none;
+                                &:focus{
+                                    border-color: #DCDFE6;
+                                }
+                                &:hover{
+                                    border-color: #DCDFE6;
+                                }
+                            }
+                            ::v-deep .el-input-group__append{
+                                border-top: none;
+                                border-radius: 0;
+                                border-right: none;
+                            }
+                        }
+                    }
                     .task-b-r-con{
-                        height: calc(100% - 80px);
+                        height: calc(100% - 80px - 36px);
                         padding: 10px 0;
                         overflow-y: auto;
                         .task-new-item{
