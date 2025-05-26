@@ -29,7 +29,7 @@
             <div class="task-b task-box-r">
                 <div class="task-b-title">待分配任务</div>
                 <div class="task-b-search-box">
-                    <el-input placeholder="请输入项目名称" v-model="projectName" @keyup.enter.native="searchTodoTask">
+                    <el-input placeholder="请输入项目名称" v-model="projectName" clearable @keyup.enter.native="searchTodoTask">
                         <el-button slot="append" icon="el-icon-search" @click="searchTodoTask"></el-button>
                     </el-input>
                 </div>
