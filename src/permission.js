@@ -36,7 +36,9 @@ router.beforeEach((to, from, next) => {
         })
         next()
       }).catch(err => {
-        next({ path: '/login' })
+        store.dispatch('LogOut').then(() => {
+          next({ path: '/login' })
+        })
       })
       
     }

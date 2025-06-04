@@ -128,6 +128,7 @@
             :center="true"
             width="400px"
             destroy-on-close
+            @close="closeAddTask"
         >
             <el-form :model="form" ref="form" :rules="rules">
                 <el-form-item label="项目名称：" prop="projectName">
@@ -162,9 +163,16 @@
                         ></el-option>
                     </el-select>
                 </el-form-item>
-                <!-- <el-form-item label="执行人：">
-                    <el-select v-model="form.userId" placeholder="请选择执行人"></el-select>
-                </el-form-item> -->
+                <el-form-item label="执行人：">
+                    <el-select v-model="form.userId" placeholder="请选择执行人">
+                        <el-option
+                            v-for="item in createUserList"
+                            :key="item._id"
+                            :label="item.userName"
+                            :value="item._id"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
             </el-form> 
             <span slot="footer" class="dialog-footer">
                 <el-button @click="closeAddTask">取 消</el-button>
@@ -178,13 +186,14 @@
             :center="true"
             width="400px"
             destroy-on-close
+            @close="closeUpdateTask"
         >
             <el-form :model="updateForm" ref="updateForm" :rules="updateRules">
                 <el-form-item label="项目名称：" prop="projectName">
-                    <el-input v-model="updateForm.projectName" disabled></el-input>
+                    <el-input v-model="updateForm.projectName"></el-input>
                 </el-form-item>
                 <el-form-item label="任务类型：" prop="type">
-                    <el-select v-model="updateForm.type" disabled>
+                    <el-select v-model="updateForm.type">
                         <el-option
                             v-for="item in taskTypeDict"
                             :key="item.id"
@@ -194,7 +203,7 @@
                     </el-select>
                 </el-form-item>
                 <el-form-item label="任务名称：" prop="taskName">
-                    <el-input clearable disabled v-model="updateForm.taskName"></el-input>
+                    <el-input clearable v-model="updateForm.taskName"></el-input>
                 </el-form-item>
                 <el-form-item label="时间节点：" prop="doneTime">
                     <el-date-picker v-model="updateForm.doneTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
@@ -209,11 +218,11 @@
                         ></el-option>
                     </el-select>
                 </el-form-item>
-                <el-form-item class="star-form-item">
+                <el-form-item class="star-form-item" prop=star>
                     <span slot="label">
                         <img src="../assets/images/golden.svg" alt="">
                     </span>
-                    <el-select v-model="updateForm.star" disabled>
+                    <el-select v-model="updateForm.star">
                         <el-option
                             v-for="item in starList"
                             :key="item"
@@ -247,6 +256,7 @@ export default {
             todoTaskList: [],
             selectId: '',
             userList: [], // 2 tz  13 qpc  14 wangkunsheng  21 gongjincheng
+            createUserList: [],
             doingTaskList: [],
             taskTypeDict: [
                 { id: 0, name: '加工', color: '#ff0061' },
@@ -261,7 +271,8 @@ export default {
                 taskName: '',
                 type: 3,
                 doneTime: '',
-                star: 1
+                star: 1,
+                userId: ''
             },
             updateForm: {
                 projectName: '',
@@ -283,7 +294,8 @@ export default {
                 taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
                 type: [{ required: true, message: '请选择任务类型', trigger: 'change' }],
                 doneTime: [{ required: true, message: '请选择时间节点', trigger: 'change' }],
-                userId: [{ required: true, message: '请选择执行人', trigger: 'change' }]
+                userId: [{ required: true, message: '请选择执行人', trigger: 'change' }],
+                star: [{ required: true, message: '请选择金币', trigger: 'change' }]
             },
             searchDoneTime: new Date().getFullYear().toString()
         }
@@ -329,7 +341,11 @@ export default {
                         status: 1,
                         id: this.updateForm._id,
                         user: this.updateForm.userId,
-                        doneTime: this.updateForm.doneTime
+                        doneTime: this.updateForm.doneTime,
+                        type: this.updateForm.type,
+                        projectName: this.updateForm.projectName,
+                        taskName: this.updateForm.taskName,
+                        star: this.updateForm.star
                     }
                     await updateTask(updateForm)
                     this.getNewTask()
@@ -402,6 +418,7 @@ export default {
                     silver: 0
                 }
             })
+            this.createUserList = [{ _id: '', userName: '待定'}, ...this.userList]
         },
         deleteTaskItem(id) {
             this.$confirm('删除任务后不能恢复，是否继续？', '提示', {
@@ -418,6 +435,7 @@ export default {
             this.dialogTitle = '编辑任务'
             const { data } = await getTaskDetail(id)
             this.form = data
+            this.$set(this.form, 'userId', '')
             this.dialogVisible = true
         },
         sureAddTask() {
@@ -425,23 +443,30 @@ export default {
                 if (v) {
                     if (this.dialogTitle === '新增任务') {
                         const form = JSON.parse(JSON.stringify(this.form))
-                        await createTask(form)
+                        await createTask({...form, user: form.userId})
                         this.closeAddTask()
                         this.getNewTask()
+                        if (form.userId) {
+                            this.getDoingTask()
+                        }
                     } else {
                         const form = JSON.parse(JSON.stringify(this.form))
                         const param = {
                             id: form._id,
                             star: form.star,
-                            status: 0,
+                            status: form.userId ? 1: 0,
                             projectName: form.projectName,
                             taskName: form.taskName,
                             doneTime: form.doneTime,
-                            type: form.type
+                            type: form.type,
+                            user: form.userId
                         }
                         await updateTask(param)
                         this.closeAddTask()
                         this.getNewTask()
+                        if (form.userId) {
+                            this.getDoingTask()
+                        }
                     }
                 }
             })
