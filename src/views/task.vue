@@ -248,7 +248,7 @@ export default {
     name: 'TaskManagement',
     data() {
         return {
-            starList: [1, 2, 3, 4, 5],
+            starList: [1, 3, 5],
             dialogTitle: '新增任务',
             dialogVisible: false,
             updateVisible: false,
@@ -271,7 +271,7 @@ export default {
                 taskName: '',
                 type: 3,
                 doneTime: '',
-                star: 1,
+                star: 5,
                 userId: ''
             },
             updateForm: {
