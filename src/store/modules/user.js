@@ -13,7 +13,8 @@ const user = {
     roles: [],
     permissions: [],
     editable: false,
-    employee: false
+    employee: false,
+    external: false
   },
 
   mutations: {
@@ -43,6 +44,9 @@ const user = {
     },
     SET_PHONE: (state, phone) => {
       state.phoneNumber = phone
+    },
+    SET_EXTERNAL: (state, external) => {
+      state.external = external
     }
   },
 
@@ -81,6 +85,7 @@ const user = {
           commit('SET_ID', user.userId)
           commit('SET_NAME', user.userName)
           commit('SET_AVATAR', avatar)
+          commit('SET_EXTERNAL', user.external || false)
           resolve(res)
         }).catch(error => {
           reject(error)

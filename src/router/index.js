@@ -113,6 +113,19 @@ export const constantRoutes = [
         meta: { title: '任务管理', icon: 'task' }
       }
     ]
+  },
+  {
+    path: '/missionManagement',
+    component: Layout,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'mission',
+        component: () => import('@/views/mission'),
+        name: 'MissionManagement',
+        meta: { title: '学习交流', icon: 'task' }
+      }
+    ]
   }
 ]
 
