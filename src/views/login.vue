@@ -89,9 +89,15 @@ export default {
         if (valid) {
           this.loading = true;
           this.$store.dispatch("Login", this.loginForm).then(() => {
-            this.$router.push({ path: "/index" }).catch(()=>{
-              
-            });
+            if (this.loginForm.phone !== 'cnpo') {
+              this.$router.push({ path: "/index" }).catch(()=>{
+                
+              });
+            } else {
+              this.$router.push({ path: "/missionManagement/mission" }).catch(()=>{
+                
+              });
+            }
           }).catch(() => {
             this.loading = false;
           });

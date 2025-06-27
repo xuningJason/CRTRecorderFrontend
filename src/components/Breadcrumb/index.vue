@@ -78,12 +78,12 @@ export default {
       return name.trim() === 'Index'
     },
     handleLink(item) {
-      const { redirect, path } = item
-      if (redirect) {
-        this.$router.push(redirect)
-        return
-      }
-      this.$router.push(path)
+      // const { redirect, path } = item
+      // if (redirect) {
+      //   this.$router.push(redirect)
+      //   return
+      // }
+      // this.$router.push(path)
     }
   }
 }

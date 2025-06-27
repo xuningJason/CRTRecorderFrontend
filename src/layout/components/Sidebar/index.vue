@@ -65,6 +65,8 @@ export default {
             return m.path !== '/user' || (m.path === '/user' && !this.external)
         }).filter(k => {
             return k.path !== '/missionManagement' || (k.path === '/missionManagement' && (this.editable || this.external))
+        }).filter(j => {
+            return j.path !== '' || (j.path === '' && !this.external)
         })
     }
 };

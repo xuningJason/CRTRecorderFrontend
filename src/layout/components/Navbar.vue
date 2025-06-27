@@ -92,7 +92,7 @@ export default {
         type: 'warning'
       }).then(() => {
         this.$store.dispatch('LogOut').then(() => {
-          location.href = '/index'
+          location.reload()
         })
       }).catch(() => {})
     }
