@@ -112,11 +112,11 @@
                     </div>
                     <div class="task-type-box">
                         <img src="../assets/images/golden.svg" alt="">
-                        <span style="color: 333;">已完成任务金币总数</span>
+                        <span style="color: #333;">已完成任务金币总数</span>
                     </div>
                     <div class="task-type-box">
                         <img src="../assets/images/silver.svg" alt="">
-                        <span style="color: 333;">进行中任务金币总数</span>
+                        <span style="color: #333;">进行中任务金币总数</span>
                     </div>
                 </div>
             </div>
@@ -126,7 +126,7 @@
             :visible.sync="dialogVisible"
             :close-on-click-modal="false"
             :center="true"
-            width="400px"
+            width="600px"
             destroy-on-close
             @close="closeAddTask"
         >
@@ -149,7 +149,7 @@
                 </el-form-item>
                 <el-form-item label="时间节点：" prop="doneTime">
                     <el-date-picker v-model="form.doneTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
-                </el-form-item> 
+                </el-form-item>
                 <el-form-item class="star-form-item" prop="star">
                     <span slot="label">
                         <img src="../assets/images/golden.svg" alt="">
@@ -163,8 +163,8 @@
                         ></el-option>
                     </el-select>
                 </el-form-item>
-                <el-form-item label="执行人：">
-                    <el-select v-model="form.userId" placeholder="请选择执行人">
+                <el-form-item v-if="dialogTitle === '编辑任务'" label="执行人：">
+                    <el-select v-model="form.userId" placeholder="请选择执行人" clearable>
                         <el-option
                             v-for="item in createUserList"
                             :key="item._id"
@@ -173,7 +173,17 @@
                         ></el-option>
                     </el-select>
                 </el-form-item>
-            </el-form> 
+                <el-form-item v-else label="执行人：">
+                  <el-select v-model="form.mutilpleUserIds" multiple placeholder="请选择执行人" clearable>
+                      <el-option
+                        v-for="item in createUserList"
+                        :key="item._id"
+                        :label="item.userName"
+                        :value="item._id"
+                      ></el-option>
+                  </el-select>
+                </el-form-item>
+            </el-form>
             <span slot="footer" class="dialog-footer">
                 <el-button @click="closeAddTask">取 消</el-button>
                 <el-button type="primary" @click="sureAddTask">确 定</el-button>
@@ -231,7 +241,7 @@
                         ></el-option>
                     </el-select>
                 </el-form-item>
-            </el-form> 
+            </el-form>
             <span slot="footer" class="dialog-footer">
                 <el-button @click="closeUpdateTask">取 消</el-button>
                 <el-button type="primary" @click="sureUpdateTask">确 定</el-button>
@@ -272,7 +282,8 @@ export default {
                 type: 3,
                 doneTime: '',
                 star: 5,
-                userId: ''
+                userId: '',
+                mutilpleUserIds: []
             },
             updateForm: {
                 projectName: '',
@@ -418,7 +429,7 @@ export default {
                     silver: 0
                 }
             })
-            this.createUserList = [{ _id: '', userName: '待定'}, ...this.userList]
+            this.createUserList = [...this.userList]
         },
         deleteTaskItem(id) {
             this.$confirm('删除任务后不能恢复，是否继续？', '提示', {
@@ -443,10 +454,28 @@ export default {
                 if (v) {
                     if (this.dialogTitle === '新增任务') {
                         const form = JSON.parse(JSON.stringify(this.form))
-                        await createTask({...form, user: form.userId})
+                        if (form.mutilpleUserIds.length > 1) {
+                            const promises = form.mutilpleUserIds.map(user => {
+                                const userName = this.createUserList.find(m => m._id === user)?.userName
+                                const params = {
+                                    star: form.star,
+                                    status: 1,
+                                    projectName: form.projectName,
+                                    taskName: `${form.taskName}（${userName}）`,
+                                    doneTime: form.doneTime,
+                                    type: form.type,
+                                    user
+                                }
+                                return createTask(params)
+                            })
+                            await Promise.all(promises)
+                        } else {
+                            const user = form.mutilpleUserIds[0] || ''
+                            await createTask({...form, user})
+                        }
                         this.closeAddTask()
                         this.getNewTask()
-                        if (form.userId) {
+                        if (form.mutilpleUserIds.length) {
                             this.getDoingTask()
                         }
                     } else {
