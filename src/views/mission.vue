@@ -2,6 +2,10 @@
     <div class="app-container">
         <div class="list-top">
             <div class="search-item">
+                <span class="search-label">项目：</span>
+                <el-input v-model="params.projectName" clearable placeholder="请输入"></el-input>
+            </div>
+            <div class="search-item">
                 <span class="search-label">任务：</span>
                 <el-input v-model="params.missionName" clearable placeholder="请输入" />
             </div>
@@ -25,6 +29,13 @@
                 height="100%"
                 stripe
             >
+                <el-table-column
+                    label="项目"
+                    align="center"
+                    prop="projectName"
+                    min-width="100"
+                    show-overflow-tooltip
+                ></el-table-column>
                 <el-table-column
                     label="任务"
                     align="center"
@@ -76,8 +87,11 @@
         </div>
         <el-dialog :title="title" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeDialog">
             <el-form :model="form" ref="form" :rules="rules">
+                <el-form-item label="项目：" prop="projectName">
+                    <el-input v-model="form.projectName" clearable placeholder="请输入项目"></el-input>
+                </el-form-item>
                 <el-form-item label="任务：" prop="missionName">
-                    <el-input type="textarea" rows="3" :autosize="false" v-model="form.missionName"></el-input>
+                    <el-input type="textarea" rows="3" :autosize="false" v-model="form.missionName" placeholder="请输入任务"></el-input>
                 </el-form-item>
                 <el-form-item label="节点时间：" prop="endTime">
                     <el-date-picker v-model="form.endTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
@@ -104,15 +118,18 @@ export default {
                 { id: 3, name: '已超时' }
             ],
             params: {
+                projectName: '',
                 missionName: '',
                 status: ''
             },
             tableData: [],
             form: {
+                projectName: '',
                 missionName: '',
                 endTime: ''
             },
             rules: {
+                projectName: [{ required: true, message: '请输入项目', trigger: 'blur' }],
                 missionName: [{ required: true, message: '请输入任务', trigger: 'blur' }],
                 endTime: [{ required: true, message: '请选择节点时间', trigger: 'change' }]
             },
@@ -150,6 +167,7 @@ export default {
         },
         closeDialog() {
             this.form = {
+                projectName: '',
                 missionName: '',
                 endTime: ''
             }
@@ -225,6 +243,7 @@ export default {
             const { data } = await getMissionDetail(id)
             this.form = {
                 id,
+                projectName: data.projectName,
                 missionName: data.missionName,
                 endTime: this.handleTimeView(data.endTime)
             }
