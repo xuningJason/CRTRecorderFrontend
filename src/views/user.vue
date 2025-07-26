@@ -5,7 +5,7 @@
             height="100%"
             stripe
         >
-            <el-table-column 
+            <el-table-column
                 label="用户名"
                 prop="userName"
                 align="center"
@@ -28,22 +28,30 @@
                     <span>{{ handleTimeView(scope.row.createdAt) }}</span>
                 </template>
             </el-table-column>
+<!--            <el-table-column-->
+<!--                label="编辑权限"-->
+<!--                prop="editAble"-->
+<!--                align="center"-->
+<!--            >-->
+<!--                <template slot-scope="scope">-->
+<!--                    <el-switch v-model="scope.row.editAble" :disabled="!editable" active-color="#13ce66" inactive-color="#ff4949" @change="changeEditAble($event, scope.row._id, scope.$index)"></el-switch>-->
+<!--                </template>-->
+<!--            </el-table-column>-->
+<!--            <el-table-column-->
+<!--                label="员工权限"-->
+<!--                prop="employee"-->
+<!--                align="center"-->
+<!--            >-->
+<!--                <template slot-scope="scope">-->
+<!--                    <el-switch v-model="scope.row.employee" :disabled="!editable" active-color="#13ce66" inactive-color="#ff4949" @change="changeEmployee($event, scope.row._id, scope.$index)"></el-switch>-->
+<!--                </template>-->
+<!--            </el-table-column>-->
             <el-table-column
-                label="编辑权限"
-                prop="editAble"
+                label="角色"
                 align="center"
             >
                 <template slot-scope="scope">
-                    <el-switch v-model="scope.row.editAble" :disabled="!editable" active-color="#13ce66" inactive-color="#ff4949" @change="changeEditAble($event, scope.row._id, scope.$index)"></el-switch>
-                </template>
-            </el-table-column>
-            <el-table-column
-                label="员工权限"
-                prop="employee"
-                align="center"
-            >
-                <template slot-scope="scope">
-                    <el-switch v-model="scope.row.employee" :disabled="!editable" active-color="#13ce66" inactive-color="#ff4949" @change="changeEmployee($event, scope.row._id, scope.$index)"></el-switch>
+                    <span>{{ dealUserRole(scope.row.role) }}</span>
                 </template>
             </el-table-column>
             <el-table-column
@@ -51,8 +59,9 @@
                 align="center"
             >
                 <template slot-scope="scope">
-                    <el-button type="text" :disabled="!editable" @click="updateLimit(scope.$index, scope.row._id, scope.row.amountLimit)">编辑限额</el-button>
-                    <el-button type="text" :disabled="!editable" style="color: #F56C6C;" @click="deleteUser(scope.row._id)">删除</el-button>
+                    <el-button type="text" @click="updateLimit(scope.$index, scope.row._id, scope.row.amountLimit)">编辑限额</el-button>
+                    <el-button type="text" style="color: #1ab394" @click="editUserRole(scope.row._id)">编辑角色</el-button>
+                    <el-button type="text" style="color: #F56C6C;" @click="deleteUser(scope.row._id)">删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -67,12 +76,34 @@
                 <el-button type="primary" @click="sureUpdateAmountLimit">确 定</el-button>
             </span>
         </el-dialog>
+        <el-dialog title="编辑角色" :visible.sync="roleDialogVisible" :close-on-click-modal="false" destroy-on-close width="800" :center="true" @close="closeRoleDialog">
+            <el-form :model="roleForm" ref="roleForm" :rules="roleRules">
+                <el-form-item label="角色：" prop="roles">
+                    <el-checkbox-group v-model="roleForm.roles">
+                        <el-checkbox v-for="item in roleList" :key="item._id" :label="item._id">{{ item.name }}</el-checkbox>
+                    </el-checkbox-group>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="closeRoleDialog">取 消</el-button>
+                <el-button type="primary" @click="sureEditRole">确 定</el-button>
+            </span>
+        </el-dialog>
     </div>
 </template>
 
 <script>
-import { getUserList, updataUserEditable, updateUserAmountLimit, deleteUserById, updateUserEmployee } from '@/api/login'
+import { getUserList, updataUserEditable, updateUserAmountLimit, deleteUserById, updateUserEmployee, getUserRoleInfo, bindRole2User } from '@/api/login'
+import { getRoleList } from '@/api/role'
 import { mapGetters } from 'vuex';
+const roleValidator = (rule, value, callback) => {
+    if (!value || value.length < 1) {
+        callback(new Error('请选择角色'))
+    } else {
+        callback()
+    }
+}
+
 export default {
     name: 'UserManage',
     data() {
@@ -87,18 +118,62 @@ export default {
                 amountLimit: [
                     { required: true, trigger: 'blur', message: '请输入限额值' }
                 ]
+            },
+            roleDialogVisible: false,
+            roleList: [],
+            roleForm: {
+                id: '',
+                roles: []
+            },
+            roleRules: {
+                roles: [{ required: true, message: '请选择角色', validator: roleValidator }]
             }
         }
     },
     computed: {
         ...mapGetters([
-            'editable'
+            'editable',
+            'roles'
         ])
     },
     created() {
+        this.getRoleList()
         this.getList()
     },
     methods: {
+        async getRoleList() {
+            const { data } = await getRoleList()
+            this.roleList = data
+        },
+        closeRoleDialog() {
+            this.$refs.roleForm.clearValidate()
+            this.roleDialogVisible = false
+            this.roleForm = {
+                roles: []
+            }
+        },
+        async editUserRole(id) {
+            const { data } = await getUserRoleInfo(id)
+            this.roleForm = {
+                id,
+                roles: data.map(item => item._id)
+            }
+            this.roleDialogVisible = true
+        },
+        sureEditRole() {
+            this.$refs.roleForm.validate(async v => {
+                if (v) {
+                    const obj = JSON.parse(JSON.stringify(this.roleForm))
+                    await bindRole2User(obj)
+                    this.$message.success('编辑成功')
+                    this.closeRoleDialog()
+                    this.getList()
+                }
+            })
+        },
+        dealUserRole(arr) {
+            return arr.map(item => item.name).join('，')
+        },
         sureUpdateAmountLimit() {
             this.$refs.form.validate(async v => {
                 if (v) {
@@ -118,7 +193,7 @@ export default {
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
             const seconds = String(date.getSeconds()).padStart(2, '0');
-            
+
             return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
         },
         async changeEditAble(val, id, index) {

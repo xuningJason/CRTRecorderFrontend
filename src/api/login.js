@@ -64,6 +64,33 @@ export function deleteUserById(id) {
 }
 
 
+// 给用户配置角色
+export function bindRole2User(data) {
+  return request({
+    url: '/bindRole2User',
+    method: 'post',
+    data
+  })
+}
+
+// 获取用户的角色详情
+export function getUserRoleInfo(id) {
+  return request({
+    url: '/getUserRoleInfo',
+    method: 'get',
+    params: { id }
+  })
+}
+
+// 获取当前登录用户的所有菜单
+export function getAllRoutesByUser() {
+  return request({
+    url: '/getAllRoutesByUser',
+    method: 'get'
+  })
+}
+
+
 // 注册方法
 export function register(data) {
   return request({

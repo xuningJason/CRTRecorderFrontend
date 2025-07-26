@@ -72,13 +72,11 @@ const user = {
         getInfo().then(res => {
           const user = res.data
           const avatar = defAva
-          
-          // if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
-          //   commit('SET_ROLES', res.roles)
-          //   commit('SET_PERMISSIONS', res.permissions)
-          // } else {
-          //   commit('SET_ROLES', ['ROLE_DEFAULT'])
-          // }
+          if (user.role && user.role.length > 0) { // 验证返回的role是否是一个非空数组
+            commit('SET_ROLES', user.role.map(item => item.type))
+          } else {
+            commit('SET_ROLES', [])
+          }
           commit('SET_EDITABLE', user.editAble)
           commit('SET_EMPLOYEE', user.employee)
           commit('SET_PHONE', user.phoneNumber)

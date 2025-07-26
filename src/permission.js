@@ -26,15 +26,16 @@ router.beforeEach((to, from, next) => {
     } else if (isWhiteList(to.path)) {
       next()
     } else {
-      isRelogin.show = true
+      isRelogin.show = false
       // 判断当前用户是否已拉取完user_info信息
       store.dispatch('GetInfo').then(() => {
         store.dispatch('GenerateRoutes').then(accessRoutes => {
           // 根据roles权限生成可访问的路由表
           // router.addRoutes(accessRoutes) // 动态添加可访问路由表
            // hack方法 确保addRoutes已完成
+          console.log(accessRoutes)
+          next()
         })
-        next()
       }).catch(err => {
         store.dispatch('LogOut').then(() => {
           next({ path: '/login' })

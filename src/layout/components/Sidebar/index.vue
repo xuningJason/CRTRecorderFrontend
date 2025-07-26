@@ -13,7 +13,7 @@
                 mode="vertical"
             >
                 <sidebar-item
-                    v-for="(route, index) in sideRouters"
+                    v-for="(route, index) in sidebarRouters"
                     :key="route.path  + index"
                     :item="route"
                     :base-path="route.path"
@@ -55,19 +55,11 @@ export default {
     },
     data() {
         return {
-            sideRouters: []
+
         }
     },
-    created() {
-        this.sideRouters = this.sidebarRouters.filter(item => {
-            return (item.path !== '/management' && item.path !== '/taskManagement') || (item.path === '/management' && this.editable)  || (item.path === '/taskManagement' && (this.editable || this.employee))
-        }).filter(m => {
-            return m.path !== '/user' || (m.path === '/user' && !this.external)
-        }).filter(k => {
-            return k.path !== '/missionManagement' || (k.path === '/missionManagement' && (this.editable || this.external))
-        }).filter(j => {
-            return j.path !== '' || (j.path === '' && !this.external)
-        })
+    mounted() {
+
     }
 };
 </script>

@@ -422,7 +422,9 @@ export default {
         },
         async getEmployees() {
             const { data } = await getUserList()
-            this.userList = data.filter(item => item.employee).map(m => {
+            this.userList = data.filter(item => { // 角色包含EMPLOYEE的用户
+                return item.role.findIndex(n => n.type === 'EMPLOYEE') > -1
+            }).map(m => {
                 return {
                     ...m,
                     golden: 0,

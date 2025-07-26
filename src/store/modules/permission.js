@@ -1,6 +1,6 @@
 import auth from '@/plugins/auth'
 import router, { constantRoutes, dynamicRoutes } from '@/router'
-import { getRouters } from '@/api/menu'
+import { getAllRoutesByUser } from '@/api/login'
 import Layout from '@/layout/index'
 import ParentView from '@/components/ParentView'
 import InnerLink from '@/layout/components/InnerLink'
@@ -33,16 +33,33 @@ const permission = {
     GenerateRoutes({ commit }) {
       return new Promise(resolve => {
         // 向后端请求路由数据
-        const sidebarRoutes = filterAsyncRouter([])
-        const rewriteRoutes = filterAsyncRouter([], false, true)
-        const asyncRoutes = filterDynamicRoutes(dynamicRoutes);
-        rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
-        // router.addRoutes(asyncRoutes);
-        commit('SET_ROUTES', rewriteRoutes)
-        commit('SET_SIDEBAR_ROUTERS', constantRoutes.concat(sidebarRoutes))
-        commit('SET_DEFAULT_ROUTES', sidebarRoutes)
-        commit('SET_TOPBAR_ROUTES', sidebarRoutes)
-        resolve([])
+        getAllRoutesByUser().then((res) => {
+          const routes = JSON.parse(JSON.stringify(res.data))
+          const sData = routes.map(item => {
+              return {
+                component: 'Layout',
+                path: item.parentPath,
+                redirect: !item.parentPath ? 'index' : '',
+                children: [
+                  {
+                    path: item.path,
+                    name: item.name,
+                    meta: { title: item.title, icon: item.icon },
+                    component: item.component
+                  }
+                ],
+              }
+          })
+          const sidebarRoutes = filterAsyncRouter(JSON.parse(JSON.stringify(sData)))
+          const rewriteRoutes = filterAsyncRouter(JSON.parse(JSON.stringify(sData)), false, true)
+          const asyncRoutes = filterDynamicRoutes(dynamicRoutes);
+          rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
+          commit('SET_ROUTES', rewriteRoutes)
+          commit('SET_SIDEBAR_ROUTERS', constantRoutes.slice(0, 5).concat(sidebarRoutes))
+          commit('SET_DEFAULT_ROUTES', sidebarRoutes)
+          commit('SET_TOPBAR_ROUTES', sidebarRoutes)
+          resolve(rewriteRoutes)
+        })
       })
     }
   }
@@ -58,11 +75,7 @@ function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
       // Layout ParentView 组件特殊处理
       if (route.component === 'Layout') {
         route.component = Layout
-      } else if (route.component === 'ParentView') {
-        route.component = ParentView
-      } else if (route.component === 'InnerLink') {
-        route.component = InnerLink
-      } else {
+      } else if(typeof route.component === 'string' && route.component.startsWith('@')) {
         route.component = loadView(route.component)
       }
     }
@@ -107,12 +120,13 @@ export function filterDynamicRoutes(routes) {
 }
 
 export const loadView = (view) => {
-  if (process.env.NODE_ENV === 'development') {
-    return (resolve) => require([`@/views/${view}`], resolve)
-  } else {
-    // 使用 import 实现生产环境的路由懒加载
-    return () => import(`@/views/${view}`)
-  }
+  // if (process.env.NODE_ENV === 'development') {
+  //   return (resolve) => require([`${view}`], resolve)
+  // } else {
+  //   // 使用 import 实现生产环境的路由懒加载
+  //   return () => import(`@/views/${view}`)
+  // }
+  return () => import(`@/views/${view}`)
 }
 
 export default permission

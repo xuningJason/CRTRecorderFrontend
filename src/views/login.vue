@@ -23,7 +23,7 @@
           <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
         </el-input>
       </el-form-item>
-      
+
       <el-form-item style="width:100%;">
         <el-button
           :loading="loading"
@@ -79,9 +79,9 @@ export default {
       immediate: true
     }
   },
-  
+
   created() {
-    
+
   },
   methods: {
     handleLogin() {
@@ -91,11 +91,11 @@ export default {
           this.$store.dispatch("Login", this.loginForm).then(() => {
             if (this.loginForm.phone !== 'cnpo') {
               this.$router.push({ path: "/index" }).catch(()=>{
-                
+
               });
             } else {
               this.$router.push({ path: "/missionManagement/mission" }).catch(()=>{
-                
+
               });
             }
           }).catch(() => {
