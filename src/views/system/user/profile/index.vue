@@ -86,14 +86,14 @@
           align="center"
           show-overflow-tooltip
         ></el-table-column>
-        
+
       </el-table>
     </div>
     <div class="page-box">
       <div class="page-box-left">
-        支出：<span style="padding-right: 10px;">{{ totalSpend }}</span>
-        转入：<span style="color: #67C23A;padding-right: 10px;">{{ totalAmount }}</span>
-        总计：<span style="color: #E6A23C;">{{ totalSpend - totalAmount }}</span>
+        支出：<span style="padding-right: 10px;">{{ Math.round(totalSpend * 100) / 100 }}</span>
+        转入：<span style="color: #67C23A;padding-right: 10px;">{{ Math.round(totalAmount * 100) / 100 }}</span>
+        总计：<span style="color: #E6A23C;">{{ Math.round((totalSpend - totalAmount) * 100) / 100 }}</span>
       </div>
       <el-pagination
       background
@@ -106,7 +106,7 @@
       :total="total"
     ></el-pagination>
     </div>
-    
+
   </div>
 </template>
 
@@ -194,7 +194,7 @@ export default {
       const hours = String(date.getHours()).padStart(2, '0');
       const minutes = String(date.getMinutes()).padStart(2, '0');
       const seconds = String(date.getSeconds()).padStart(2, '0');
-      
+
       return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
     },
     search() {
