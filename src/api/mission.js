@@ -78,3 +78,12 @@ export function updateMission(data) {
         data
     })
 }
+
+// 编辑mission的备注
+export function updateMissionRemark(data) {
+    return request({
+        url: '/updateMissionRemark',
+        method: 'post',
+        data
+    })
+}

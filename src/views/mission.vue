@@ -72,6 +72,11 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                    label="备注"
+                    align="center"
+                    prop="remark"
+                ></el-table-column>
+                <el-table-column
                     label="操作"
                     align="center"
                     min-width="150"
@@ -81,6 +86,7 @@
                         <el-button type="text" style="color: #409EFF;" @click="startMission(scope.row._id)">开始</el-button>
                         <el-button type="text" style="color: #67C23A;" @click="finishMission(scope.row._id)">完成</el-button>
                         <el-button type="text" style="color: #F56C6C;" @click="deleteMission(scope.row._id)">删除</el-button>
+                        <el-button type="text" style="color: magenta" v-if="roles.includes('ADMIN')" @click="remarkItem(scope.row._id)">备注</el-button>
                     </template>
                 </el-table-column>
             </el-table>
@@ -102,11 +108,23 @@
                 <el-button type="primary" @click="sure">确 定</el-button>
             </span>
         </el-dialog>
+        <el-dialog title="编辑备注" :visible.sync="remarkDialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeRemarkDialog">
+            <el-form :model="remarkForm">
+                <el-form-item label="备注：">
+                    <el-input type="textarea" v-model="remarkForm.remark" :autosize="false" resize="none" :rows="3"></el-input>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="closeRemarkDialog">取 消</el-button>
+                <el-button type="primary" @click="sureRemark">确 定</el-button>
+            </span>
+        </el-dialog>
     </div>
 </template>
 
 <script>
-import { createMission, deleteMission, getMissionList, startMission, checkMissionOvertime, completeMission, getMissionDetail, updateMission } from '@/api/mission'
+import { createMission, deleteMission, getMissionList, startMission, checkMissionOvertime, completeMission, getMissionDetail, updateMission, updateMissionRemark } from '@/api/mission'
+import { mapGetters } from 'vuex'
 export default {
     name: 'Mission',
     data() {
@@ -134,10 +152,19 @@ export default {
                 endTime: [{ required: true, message: '请选择节点时间', trigger: 'change' }]
             },
             title: '新增任务',
-            dialogVisible: false
+            dialogVisible: false,
+            remarkForm: {
+                id: '',
+                remark: ''
+            },
+            remarkDialogVisible: false
         }
     },
+    computed: {
+        ...mapGetters(['roles'])
+    },
     created() {
+        console.log(this.roles)
         this.checkMissionOvertime().then(() => {
             this.getMissionList()
         })
@@ -164,6 +191,19 @@ export default {
                 colorV = '#E6A23C'
             }
             return colorV
+        },
+        closeRemarkDialog() {
+            this.remarkForm = {
+                id: '',
+                remark: ''
+            }
+            this.remarkDialogVisible = false
+        },
+        async sureRemark() {
+            const obj = JSON.parse(JSON.stringify(this.remarkForm))
+            await updateMissionRemark(obj)
+            this.closeRemarkDialog()
+            this.getMissionList()
         },
         closeDialog() {
             this.form = {
@@ -251,6 +291,14 @@ export default {
         addMission() {
             this.title = '新增任务'
             this.dialogVisible = true
+        },
+        async remarkItem(id) {
+            const { data } = await getMissionDetail(id)
+            this.remarkForm = {
+                id,
+                remark: data.remark || ''
+            }
+            this.remarkDialogVisible = true
         },
         async editMission(id) {
             this.title = '编辑任务'
