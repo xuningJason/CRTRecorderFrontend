@@ -152,6 +152,19 @@ export const constantRoutes = [
         meta: { title: '角色管理', icon: 'role' }
       }
     ]
+  },
+  {
+    path: '/projectManagement',
+    component: Layout,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'project',
+        component: () => import('@/views/project'),
+        name: 'ProjectManagement',
+        meta: { title: '项目管理', icon: 'project' }
+      }
+    ]
   }
 ]
 

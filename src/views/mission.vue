@@ -164,7 +164,6 @@ export default {
         ...mapGetters(['roles'])
     },
     created() {
-        console.log(this.roles)
         this.checkMissionOvertime().then(() => {
             this.getMissionList()
         })

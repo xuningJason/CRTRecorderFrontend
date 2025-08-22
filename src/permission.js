@@ -33,7 +33,6 @@ router.beforeEach((to, from, next) => {
           // 根据roles权限生成可访问的路由表
           // router.addRoutes(accessRoutes) // 动态添加可访问路由表
            // hack方法 确保addRoutes已完成
-          console.log(accessRoutes)
           next()
         })
       }).catch(err => {
