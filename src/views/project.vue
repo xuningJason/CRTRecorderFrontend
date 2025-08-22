@@ -2,6 +2,10 @@
     <div class="app-container">
         <div class="list-top">
             <div class="search-item">
+                <span class="search-label">年份：</span>
+                <el-date-picker v-model="searchDoneTime" type="year" placeholder="请选择时间节点" :clearable="false" value-format="yyyy"></el-date-picker>
+            </div>
+            <div class="search-item">
                 <span class="search-label">项目：</span>
                 <el-input v-model="params.projectName" clearable placeholder="请输入" @keyup.enter.native="search"></el-input>
             </div>
@@ -91,7 +95,9 @@ export default {
     data() {
         return {
             params: {
-                projectName: ''
+                projectName: '',
+                startTime: '',
+                endTime: ''
             },
             tableData: [],
             dialogVisible: false,
@@ -109,7 +115,8 @@ export default {
                 departmentName: [{ required: true, message: '请输入部门', trigger: 'blur' }],
                 partAHeadName: [{ required: true, message: '请输入甲方负责人', trigger: 'blur' }],
                 partBHeadName: [{ required: true, message: '请输入乙方负责人', trigger: 'blur' }],
-            }
+            },
+            searchDoneTime: new Date().getFullYear().toString()
         }
     },
     created() {
@@ -124,6 +131,10 @@ export default {
             this.dialogVisible = true
         },
         async getProjectList() {
+            const startTime = this.searchDoneTime + '-01-01 00:00:00:000'
+            const endTime = this.searchDoneTime + '-12-31 23:59:59:999'
+            this.params.startTime = startTime
+            this.params.endTime = endTime
             const { data } = await getProjectList(this.params)
             this.tableData = data
         },
