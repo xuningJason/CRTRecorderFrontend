@@ -7,3 +7,11 @@ export function getRecordList(params) {
         params
     })
 }
+
+export function getAllRecords(params) {
+    return request({
+        url: '/getAllRecordsByParams',
+        method: 'get',
+        params
+    })
+}

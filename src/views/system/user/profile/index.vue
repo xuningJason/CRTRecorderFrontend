@@ -38,6 +38,7 @@
         </el-select>
       </div>
       <el-button type="primary" style="width: 120px;" @click="search">查询</el-button>
+        <el-button style="width: 120px;" @click="exportXlsx">导出</el-button>
     </div>
 
     <div class="list-box">
@@ -112,8 +113,10 @@
 
 <script>
 import { getUserList } from '@/api/login'
-import { getRecordList } from '@/api/record'
+import { getRecordList, getAllRecords } from '@/api/record'
 import { mapGetters } from 'vuex'
+import * as XLSX from 'xlsx'
+import FileSaver from 'file-saver'
 
 export default {
   name: "Profile",
@@ -181,6 +184,41 @@ export default {
     this.search()
   },
   methods: {
+      async exportXlsx() {
+          this.initParams()
+          const params = {
+              phone: this.params.phone,
+              type: this.params.type,
+              startTime: this.params.startTime,
+              endTime: this.params.endTime
+          }
+          const header = ['姓名', '项目', '金额', '时间', '类型']
+          const { data } = await getAllRecords(params)
+          const tableData = data.data.map(item => {
+              return [
+                  item.userId.userName, item.remark, item.amount, this.handleTimeView(item.recordTime), this.getTypeName(item.type)
+              ]
+          })
+          console.log(tableData)
+          const wsData = [header, ...tableData]
+
+          const ws = XLSX.utils.aoa_to_sheet(wsData)
+
+          const wb = XLSX.utils.book_new()
+
+          XLSX.utils.book_append_sheet(wb, ws, 'Sheet1')
+
+          const wbout = XLSX.write(wb, {
+              bookType: 'xlsx',
+              type: 'array'
+          })
+
+          const blob = new Blob([wbout], {
+              type: 'application/octet-stream'
+          })
+          const fiLeName = `${this.userList.find(m => m.phoneNumber === params.phone)?.userName}${params.startTime.substr(0, 10)}~${params.endTime.substr(0, 10)}记录.xlsx`
+          FileSaver.saveAs(blob, fiLeName)
+      },
     getTypeName(type) {
       return this.typeArray.find(item => item.id === type)?.value
     },
