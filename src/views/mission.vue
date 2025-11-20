@@ -99,6 +99,9 @@
                 <el-form-item label="任务：" prop="missionName">
                     <el-input type="textarea" rows="3" :autosize="false" v-model="form.missionName" placeholder="请输入任务"></el-input>
                 </el-form-item>
+                <el-form-item v-if="title === '编辑任务'" label="开始时间：">
+                    <el-date-picker v-model="form.startTime" type="date" placeholder="请选择开始时间" value-format="yyyy-MM-dd"></el-date-picker>
+                </el-form-item>
                 <el-form-item label="节点时间：" prop="endTime">
                     <el-date-picker v-model="form.endTime" type="date" placeholder="请选择时间节点" value-format="yyyy-MM-dd"></el-date-picker>
                 </el-form-item>
@@ -144,7 +147,8 @@ export default {
             form: {
                 projectName: '',
                 missionName: '',
-                endTime: ''
+                endTime: '',
+                startTime: ''
             },
             rules: {
                 projectName: [{ required: true, message: '请输入项目', trigger: 'blur' }],
@@ -216,7 +220,9 @@ export default {
             if (this.title === '新增任务') {
                 this.$refs.form.validate(async v => {
                     if (v) {
-                        const params = JSON.parse(JSON.stringify(this.form))
+                        const form = JSON.parse(JSON.stringify(this.form))
+                        delete form.startTime
+                        const params = JSON.parse(JSON.stringify(form))
                         await createMission(params)
                         this.$message.success('新增成功')
                         this.closeDialog()
@@ -226,7 +232,11 @@ export default {
             } else {
                 this.$refs.form.validate(async v => {
                     if (v) {
-                        const params = JSON.parse(JSON.stringify(this.form))
+                        const form = JSON.parse(JSON.stringify(this.form))
+                        if (!form.startTime) {
+                            delete form.startTime
+                        }
+                        const params = JSON.parse(JSON.stringify(form))
                         await updateMission(params)
                         this.$message.success('编辑成功')
                         this.closeDialog()
@@ -284,7 +294,8 @@ export default {
                 id,
                 projectName: data.projectName,
                 missionName: data.missionName,
-                endTime: this.handleTimeView(data.endTime)
+                endTime: this.handleTimeView(data.endTime),
+                startTime: this.handleTimeView(data.startTime)
             }
         },
         addMission() {
