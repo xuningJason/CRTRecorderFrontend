@@ -165,6 +165,19 @@ export const constantRoutes = [
         meta: { title: '项目管理', icon: 'project' }
       }
     ]
+  },
+  {
+    path: '/expendManagement',
+    component: Layout,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'expend',
+        component: () => import('@/views/expend'),
+        name: 'ExpendManagement',
+        meta: { title: '支出管理', icon: 'expend' }
+      }
+    ]
   }
 ]
 

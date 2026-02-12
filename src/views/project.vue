@@ -36,15 +36,57 @@
                     prop="departmentName"
                 ></el-table-column>
                 <el-table-column
-                    label="甲方负责人"
+                    label="客户"
                     align="center"
                     prop="partAHeadName"
                 ></el-table-column>
                 <el-table-column
-                    label="乙方负责人"
+                    label="项目负责人"
                     align="center"
                     prop="partBHeadName"
                 ></el-table-column>
+                <el-table-column
+                    label="合同总额"
+                    align="center"
+                >
+                    <template slot-scope="scope">
+                        <span>{{ scope.row.incomeId && scope.row.incomeId.amount }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    label="项目余额"
+                    align="center"
+                    prop="balance"
+                ></el-table-column>
+                <el-table-column
+                    label="回款"
+                    align="center"
+                    prop="backMoney"
+                ></el-table-column>
+                <el-table-column
+                    label="合同编号"
+                    align="center"
+                >
+                    <template slot-scope="scope">
+                        <span>{{ scope.row.incomeId && scope.row.incomeId.voucherNo }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    label="合同文件"
+                    align="center"
+                >
+                    <template slot-scope="scope">
+                        <el-button type="text" :disabled="!scope.row.fileKey" style="color: #67C23A;" @click="checkFile(scope.row.fileKey)">查看</el-button>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    label="状态"
+                    align="center"
+                >
+                    <template slot-scope="scope">
+                        <span>{{ statusParams.find(i => i.value === scope.row.status).name }}</span>
+                    </template>
+                </el-table-column>
                 <el-table-column
                     label="备注"
                     align="center"
@@ -53,10 +95,15 @@
                 <el-table-column
                     label="操作"
                     align="center"
+                    fixed="right"
+                    min-width="150"
                 >
                     <template slot-scope="scope">
+                        <el-button type="text" v-if="editable" :disabled="scope.row.status === 0" style="color: #cf9236" @click="backMoney(scope.row._id)">回款</el-button>
+                        <el-button type="text" v-if="editable" :disabled="scope.row.status !== 1" @click="finishProject(scope.row._id)">结题</el-button>
+                        <el-button type="text" v-if="editable" :disabled="scope.row.status !== 0" @click="openIncome(scope.row)">审核</el-button>
                         <el-button type="text" style="color: #67C23A;" @click="editProject(scope.row._id)">编辑</el-button>
-                        <el-button type="text" style="color: #F56C6C;" @click="deleteProject(scope.row._id)">删除</el-button>
+<!--                        <el-button type="text" style="color: #F56C6C;" @click="deleteProject(scope.row._id)">删除</el-button>-->
                     </template>
                 </el-table-column>
             </el-table>
@@ -69,14 +116,20 @@
                  <el-form-item label="部门：" prop="departmentName">
                      <el-input v-model="form.departmentName" clearable placeholder="请输入"></el-input>
                  </el-form-item>
-                 <el-form-item label="甲方：" prop="partAHeadName">
+                 <el-form-item label="客户：" prop="partAHeadName">
                      <el-input v-model="form.partAHeadName" clearable placeholder="请输入"></el-input>
                  </el-form-item>
-                 <el-form-item label="乙方：" prop="partBHeadName">
+                 <el-form-item label="项目负责人：" prop="partBHeadName">
                      <el-input v-model="form.partBHeadName" clearable placeholder="请输入"></el-input>
                  </el-form-item>
+
                  <el-form-item label="备注：">
-                     <el-input v-model="form.remark" clearable placeholder="请输入"></el-input>
+                    <el-input v-model="form.remark" clearable placeholder="请输入"></el-input>
+                 </el-form-item>
+                 <el-form-item v-if="dialogTitle == '编辑项目'" label="文件：">
+                    <el-button type="default" @click="uploadClick">上传</el-button>
+                    <input ref="fileInput" type="file" accept="image/*,application/pdf" style="display: none;" @change="fileChange">
+                    <span class="file-name">{{ form.fileName }}</span>
                  </el-form-item>
              </el-form>
              <span slot="footer" class="dialog-footer">
@@ -84,12 +137,59 @@
                  <el-button type="primary" @click="sure">确 定</el-button>
              </span>
          </el-dialog>
+         <el-dialog :title="viewTitle" class="view-dialog" :visible.sync="viewVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeViewDialog">
+            <iframe v-if="fileType === 'PDF'" :src="fileUrl" frameborder="0"></iframe>
+            <el-image v-else :src="fileUrl" :preview-src-list="[fileUrl]" fit="contain"></el-image>
+         </el-dialog>
+        <el-dialog title="审核" :visible.sync="incomeVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeIncomeDialog">
+            <el-form :model="incomeForm" ref="incomeForm" :rules="incomeRules">
+                <el-form-item label="合同凭证号：" prop="voucherNo">
+                    <el-input v-model="incomeForm.voucherNo" clearable placeholder="请输入"></el-input>
+                </el-form-item>
+                <el-form-item label="金额：" prop="amount">
+                    <el-input-number :controls="false" v-model="incomeForm.amount"></el-input-number>
+                </el-form-item>
+                <el-form-item label="审核日期：">
+                    <el-date-picker disabled v-model="incomeForm.incomeDate" type="date" placeholder="请选择时间" :clearable="false" value-format="yyyy-MM-dd"></el-date-picker>
+                </el-form-item>
+                <el-form-item label="备注：">
+                    <el-input clearable v-model="incomeForm.remark" placeholder="请输入"></el-input>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                 <el-button @click="closeIncomeDialog">取 消</el-button>
+                 <el-button type="primary" @click="sureIncome">确 定</el-button>
+             </span>
+        </el-dialog>
+        <el-dialog title="回款" :visible.sync="backVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeBackDialog">
+            <el-form :model="backForm" ref="backForm" :rules="backRules">
+                <el-form-item label="回款金额：" prop="backMoney">
+                    <el-input-number :controls="false" v-model="backForm.backMoney"></el-input-number>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="closeBackDialog">取 消</el-button>
+                <el-button type="primary" @click="sureBack">确 定</el-button>
+            </span>
+        </el-dialog>
     </div>
 </template>
 
 <script>
-import { getProjectList, createProject, deleteProject, getProjectDetail, updateProject } from '@/api/project'
-
+import {
+    getProjectList,
+    createProject,
+    deleteProject,
+    getProjectDetail,
+    updateProject,
+    uploadFile,
+    updateProjectStatus,
+    checkFileUrl,
+    incomeAmount,
+    backMoney,
+    finishProject
+} from '@/api/project'
+import { mapGetters } from 'vuex'
 export default {
     name: 'Project',
     data() {
@@ -108,21 +208,162 @@ export default {
                 departmentName: '',
                 partAHeadName: '',
                 partBHeadName: '',
-                remark: ''
+                remark: '',
+                fileKey: '',
+                fileName: ''
             },
             rules: {
                 projectName: [{ required: true, message: '请输入项目', trigger: 'blur' }],
                 departmentName: [{ required: true, message: '请输入部门', trigger: 'blur' }],
-                partAHeadName: [{ required: true, message: '请输入甲方负责人', trigger: 'blur' }],
-                partBHeadName: [{ required: true, message: '请输入乙方负责人', trigger: 'blur' }],
+                partAHeadName: [{ required: true, message: '请输入客户', trigger: 'blur' }],
+                partBHeadName: [{ required: true, message: '请输入项目负责人', trigger: 'blur' }],
             },
-            searchDoneTime: new Date().getFullYear().toString()
+            searchDoneTime: new Date().getFullYear().toString(),
+            statusParams: [
+                { name: '未签', value: 0 },
+                { name: '已签', value: 1 },
+                { name: '结题', value: 2 }
+            ],
+            viewTitle: '',
+            viewVisible: false,
+            fileUrl: '',
+            fileType: 'IMAGE',
+            incomeVisible: false,
+            incomeForm: {
+                projectId: '',
+                projectName: '',
+                amount: 0,
+                voucherNo: '',
+                incomeDate: '',
+                remark: ''
+            },
+            incomeRules: {
+                voucherNo: [{ required: true, message: '请输入合同凭证号', trigger: 'blur' }],
+                amount: [{ required: true, message: '请输入金额', trigger: 'blur' }]
+            },
+            isIncomeOk: false,
+            backVisible: false,
+            backForm: {
+                id: '',
+                backMoney: 0
+            },
+            backRules: {
+                backMoney: [{ required: true, message: '请输入回款金额', trigger: 'blur' }]
+            }
         }
+    },
+    computed: {
+        ...mapGetters([
+            'editable'
+        ])
     },
     created() {
         this.search()
     },
     methods: {
+        backMoney(id) {
+            this.backVisible = true
+            this.backForm.id = id
+        },
+        closeBackDialog() {
+            this.backVisible = false
+            this.backForm = {
+                id: '',
+                backMoney: 0
+            }
+        },
+        sureBack() {
+            this.$refs.backForm.validate(async (valid) => {
+                if (valid) {
+                    await backMoney(this.backForm)
+                    this.closeBackDialog()
+                    this.getProjectList()
+                }
+            })
+        },
+        async finishProject(id) {
+            this.$confirm('确认项目已结题？？', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(async () => {
+                await finishProject(id)
+                this.$message.success('结题成功')
+                this.getProjectList()
+            })
+        },
+        openIncome(row) {
+            this.incomeForm.projectId = row._id
+            this.incomeForm.projectName = row.projectName
+            this.isIncomeOk = !!row.incomeId
+            this.incomeForm.remark = row.incomeId && row.incomeId.remark || ''
+            this.incomeForm.amount = row.incomeId && row.incomeId.amount || 0
+            this.incomeForm.voucherNo = row.incomeId && row.incomeId.voucherNo || ''
+            this.incomeForm.incomeDate = row.incomeId && row.incomeId.incomeDate || new Date()
+            this.incomeVisible = true
+        },
+        sureIncome() {
+            this.$refs.incomeForm.validate(async valid => {
+                if (valid) {
+                    await incomeAmount(this.incomeForm)
+                    this.$message.success('审核成功')
+                    this.closeIncomeDialog()
+                    this.getProjectList()
+                }
+            })
+        },
+        closeIncomeDialog() {
+            this.incomeVisible = false
+        },
+        async checkFile(key) {
+            const { data } = await checkFileUrl(key)
+            this.fileUrl = data.url
+            const keyarr = key.split('.')
+            if (keyarr[keyarr.length - 1] === 'pdf') {
+                this.fileType = 'PDF'
+            } else {
+                this.fileType = 'IMAGE'
+            }
+            this.viewTitle = "合同文件"
+            this.viewVisible = true
+        },
+        closeViewDialog(){
+            this.viewVisible = false
+            this.fileUrl = ''
+        },
+        async changeStatus(id, e) {
+            const obj = {
+                id,
+                status: e
+            }
+            await updateProjectStatus(obj)
+            this.$message.success('状态修改成功')
+            this.getProjectList()
+        },
+        uploadClick(){
+            this.$refs.fileInput.value = ""
+            this.$refs.fileInput.click()
+        },
+        async fileChange(e) {
+            const f = e.target.files && e.target.files[0]
+            if (!f) return
+            await this.uploadFile(f);
+        },
+        async uploadFile(file) {
+            try {
+                const form = new FormData()
+                form.append('file', file)
+                const { data } = await uploadFile(form)
+                console.log(data.originalName);
+
+                this.form.fileName = data.originalName
+                console.log(this.form);
+
+                this.form.fileKey = data.objectKey
+            } catch {
+                this.$message.error('上传文件失败')
+            }
+        },
         search() {
             this.getProjectList()
         },
@@ -155,9 +396,14 @@ export default {
                     const obj = JSON.parse(JSON.stringify(this.form))
                     if (this.dialogTitle === '新增项目') {
                         delete obj.id
+                        delete obj.fileName
+                        delete obj.fileKey
                         await createProject(obj)
                         this.$message.success('新增项目成功')
                     } else {
+                        if (!obj.fileKey) {
+                            return this.$message.error('请上传合同文件')
+                        }
                         await updateProject(obj)
                         this.$message.success('编辑项目成功')
                     }
@@ -186,6 +432,8 @@ export default {
                 partAHeadName: data.partAHeadName || '',
                 partBHeadName: data.partBHeadName || '',
                 remark: data.remark || '',
+                fileName: data.fileName || '',
+                fileKey: data.fileKey || ''
             }
             this.dialogTitle = '编辑项目'
             this.dialogVisible = true
@@ -237,11 +485,34 @@ export default {
             display: flex;
             align-items: center;
             .el-form-item__label{
-                width: 100px;
+                width: 120px;
                 text-align: right;
             }
             .el-form-item__content{
-                width: calc(100% - 100px);
+                width: calc(100% - 120px);
+                .el-input-number{
+                    width: 100%;
+                    .el-input__inner{
+                        width: 100%;
+                        text-align: left;
+                    }
+                }
+            }
+        }
+    }
+}
+.el-dialog__wrapper.view-dialog{
+    ::v-deep .el-dialog{
+        width: 90%;
+        height: 90%;
+        .el-dialog__header{
+            height: 54px;
+        }
+        .el-dialog__body{
+            height: calc(100% - 54px);
+            .el-image{
+                width: 100%;
+                height: 100%;
             }
         }
     }
