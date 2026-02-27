@@ -354,12 +354,8 @@ export default {
                 const form = new FormData()
                 form.append('file', file)
                 const { data } = await uploadFile(form)
-                console.log(data.originalName);
-
-                this.form.fileName = data.originalName
-                console.log(this.form);
-
-                this.form.fileKey = data.objectKey
+                this.$set(this.form, 'fileName', data.originalName)
+                this.$set(this.form, 'fileKey', data.objectKey)
             } catch {
                 this.$message.error('上传文件失败')
             }

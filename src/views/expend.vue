@@ -407,12 +407,12 @@ export default {
                 form.append('file', file)
                 const { data } = await uploadFile(form)
                 if (t === 'file') {
-                    this.form.fileKey = data.objectKey
-                    this.form.fileName = data.originalName
+                    this.$set(this.form, 'fileKey', data.objectKey)
+                    this.$set(this.form, 'fileName', data.originalName)
                     this.$refs.form.clearValidate('fileKey')
                 } else {
-                    this.taxForm.taxFileKey = data.objectKey
-                    this.taxForm.taxFileName = data.originalName
+                    this.$set(this.taxForm, 'taxFileKey', data.objectKey)
+                    this.$set(this.taxForm, 'taxFileName', data.originalName)
                     this.$refs.taxForm.clearValidate('taxFileKey')
                 }
             } catch {
