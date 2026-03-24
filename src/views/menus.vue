@@ -1,6 +1,8 @@
 <template>
     <div class="app-container">
-        <el-button class="add-menu-btn" type="primary" @click="addMenus">创建菜单</el-button>
+        <div class="list-top action-bar">
+            <el-button class="add-menu-btn" type="primary" @click="addMenus">创建菜单</el-button>
+        </div>
         <div class="list-box">
             <el-table
                 :data="tableData"
@@ -53,8 +55,7 @@
             :visible.sync="dialogVisible"
             :close-on-click-modal="false"
             :center="true"
-            destroy-on-close
-            @close="closeDialog"
+            destroy-on-close append-to-body @close="closeDialog"
         >
             <el-form :model="form" ref="form" :rules="rules">
                 <el-form-item prop="name" label="菜单代号：">
@@ -182,25 +183,48 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-    .add-menu-btn{
-        margin-bottom: 20px;
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.action-bar {
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.list-box {
+  flex: 1;
+  min-height: 420px;
+}
+
+.el-dialog__wrapper ::v-deep .el-dialog {
+  .el-form-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+
+    .el-form-item__label {
+      width: 104px;
+      padding-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: right;
     }
-    .list-box{
-        height: calc(100% - 56px);
+
+    .el-form-item__content {
+      width: calc(100% - 104px);
     }
-    .el-dialog__wrapper ::v-deep .el-dialog{
-        .el-form{
-            .el-form-item{
-                display: flex;
-                align-items: center;
-                .el-form-item__label{
-                    width: 100px;
-                    text-align: right;
-                }
-                .el-form-item__content{
-                    width: calc(100% - 100px);
-                }
-            }
-        }
-    }
+  }
+}
+
+@media (max-width: 900px) {
+  .el-dialog__wrapper ::v-deep .el-dialog {
+    width: calc(100vw - 32px) !important;
+  }
+}
 </style>

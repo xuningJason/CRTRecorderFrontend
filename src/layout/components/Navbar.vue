@@ -6,13 +6,8 @@
     <top-nav v-if="topNav" id="topmenu-container" class="topmenu-container" />
 
     <div class="right-menu">
-      <template v-if="device!=='mobile'">
-        
-
+      <template v-if="device !== 'mobile'">
         <screenfull id="screenfull" class="right-menu-item hover-effect" />
-
-       
-
       </template>
 
       <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
@@ -52,11 +47,7 @@ export default {
     Breadcrumb,
     TopNav,
     Hamburger,
-    Screenfull,
-    SizeSelect,
-    Search,
-    RuoYiGit,
-    RuoYiDoc
+    Screenfull
   },
   computed: {
     ...mapGetters([
@@ -102,27 +93,35 @@ export default {
 
 <style lang="scss" scoped>
 .navbar {
-  height: 50px;
+  height: 58px;
   overflow: hidden;
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 18px 40px rgba(15, 35, 62, 0.12);
+  backdrop-filter: blur(18px);
 
   .hamburger-container {
-    line-height: 46px;
+    line-height: 54px;
     height: 100%;
     float: left;
     cursor: pointer;
     transition: background .3s;
     -webkit-tap-highlight-color:transparent;
+    margin-left: 8px;
+    border-radius: 16px;
 
     &:hover {
-      background: rgba(0, 0, 0, .025)
+      background: rgba(47, 111, 237, 0.08)
     }
   }
 
   .breadcrumb-container {
     float: left;
+    height: 100%;
+    display: flex;
+    align-items: center;
   }
 
   .topmenu-container {
@@ -138,7 +137,8 @@ export default {
   .right-menu {
     float: right;
     height: 100%;
-    line-height: 50px;
+    line-height: 58px;
+    padding-right: 16px;
 
     &:focus {
       outline: none;
@@ -146,42 +146,47 @@ export default {
 
     .right-menu-item {
       display: inline-block;
-      padding: 0 8px;
+      padding: 0 10px;
       height: 100%;
       font-size: 18px;
-      color: #5a5e66;
+      color: #516377;
       vertical-align: text-bottom;
 
       &.hover-effect {
         cursor: pointer;
         transition: background .3s;
+        border-radius: 14px;
 
         &:hover {
-          background: rgba(0, 0, 0, .025)
+          background: rgba(47, 111, 237, 0.08)
         }
       }
     }
 
     .avatar-container {
-      margin-right: 30px;
+      margin-right: 0;
 
       .avatar-wrapper {
-        margin-top: 5px;
+        margin-top: 9px;
         position: relative;
+        padding-right: 18px;
 
         .user-avatar {
           cursor: pointer;
           width: 40px;
           height: 40px;
-          border-radius: 10px;
+          border: 2px solid rgba(255, 255, 255, 0.9);
+          border-radius: 14px;
+          box-shadow: 0 10px 18px rgba(15, 35, 62, 0.12);
         }
 
         .el-icon-caret-bottom {
           cursor: pointer;
           position: absolute;
-          right: -20px;
-          top: 25px;
+          right: 0;
+          top: 17px;
           font-size: 12px;
+          color: #7e90a6;
         }
       }
     }

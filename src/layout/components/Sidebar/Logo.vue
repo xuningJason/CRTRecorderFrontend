@@ -14,7 +14,7 @@
 </template>
 
 <script>
-import logoImg from '@/assets/logo/logo.png'
+import logoImg from '@/assets/logo/sidebar-logo.svg'
 import variables from '@/assets/styles/variables.scss'
 
 export default {
@@ -25,18 +25,18 @@ export default {
       required: true
     }
   },
-  computed: {
-    variables() {
-      return variables;
-    },
-    sideTheme() {
-      return this.$store.state.settings.sideTheme
-    }
-  },
   data() {
     return {
       title: process.env.VUE_APP_TITLE,
       logo: logoImg
+    }
+  },
+  computed: {
+    variables() {
+      return variables
+    },
+    sideTheme() {
+      return this.$store.state.settings.sideTheme
     }
   }
 }
@@ -55,31 +55,35 @@ export default {
 .sidebar-logo-container {
   position: relative;
   width: 100%;
-  height: 50px;
-  line-height: 50px;
-  background: #2b2f3a;
+  height: 68px;
+  line-height: 68px;
+  background: linear-gradient(180deg, rgba(17, 38, 64, 0.96), rgba(12, 27, 45, 0.98));
   text-align: center;
   overflow: hidden;
+  border-bottom: 1px solid rgba(224, 236, 255, 0.08);
 
   & .sidebar-logo-link {
     height: 100%;
     width: 100%;
 
     & .sidebar-logo {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       vertical-align: middle;
-      margin-right: 12px;
+      margin-right: 10px;
+      border-radius: 12px;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.22);
     }
 
     & .sidebar-title {
       display: inline-block;
       margin: 0;
       color: #fff;
-      font-weight: 600;
-      line-height: 50px;
-      font-size: 14px;
-      font-family: Avenir, Helvetica Neue, Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      line-height: 68px;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      font-family: "Segoe UI", "PingFang SC", sans-serif;
       vertical-align: middle;
     }
   }

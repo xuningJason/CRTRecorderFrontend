@@ -1,14 +1,14 @@
 <template>
   <el-color-picker
     v-model="theme"
-    :predefine="['#409EFF', '#1890ff', '#304156','#212121','#11a983', '#13c2c2', '#6959CD', '#f5222d', ]"
+    :predefine="['#2f6fed', '#1f57c7', '#10233c', '#1f9d73', '#2f8fb8', '#6a5acd', '#d44f5f', '#d28a1f']"
     class="theme-picker"
     popper-class="theme-picker-dropdown"
   />
 </template>
 
 <script>
-const ORIGINAL_THEME = '#409EFF' // default color
+const ORIGINAL_THEME = '#2f6fed' // default color
 
 export default {
   data() {
@@ -34,7 +34,7 @@ export default {
     }
   },
   created() {
-    if(this.defaultTheme !== ORIGINAL_THEME) {
+    if (this.defaultTheme !== ORIGINAL_THEME) {
       this.setTheme(this.defaultTheme)
     }
   },
@@ -61,7 +61,8 @@ export default {
       }
 
       if (!this.chalk) {
-        const url = `/styles/theme-chalk/index.css`
+        const baseUrl = process.env.BASE_URL || '/'
+        const url = `${baseUrl}styles/theme-chalk/index.css`
         await this.getCSSString(url, 'chalk')
       }
 

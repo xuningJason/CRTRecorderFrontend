@@ -99,16 +99,16 @@
                     min-width="150"
                 >
                     <template slot-scope="scope">
-                        <el-button type="text" v-if="editable" :disabled="scope.row.status === 0" style="color: #cf9236" @click="backMoney(scope.row._id)">回款</el-button>
-                        <el-button type="text" v-if="editable" :disabled="scope.row.status !== 1" @click="finishProject(scope.row._id)">结题</el-button>
-                        <el-button type="text" v-if="editable" :disabled="scope.row.status !== 0" @click="openIncome(scope.row)">审核</el-button>
+                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.status === 0" style="color: #cf9236" @click="backMoney(scope.row._id)">回款</el-button>
+                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.status !== 1" @click="finishProject(scope.row._id)">结题</el-button>
+                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.status !== 0" @click="openIncome(scope.row)">审核</el-button>
                         <el-button type="text" style="color: #67C23A;" @click="editProject(scope.row._id)">编辑</el-button>
 <!--                        <el-button type="text" style="color: #F56C6C;" @click="deleteProject(scope.row._id)">删除</el-button>-->
                     </template>
                 </el-table-column>
             </el-table>
         </div>
-         <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeDialog">
+         <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeDialog">
              <el-form :model="form" ref="form" :rules="rules">
                  <el-form-item label="项目：" prop="projectName">
                      <el-input v-model="form.projectName" clearable placeholder="请输入"></el-input>
@@ -128,8 +128,9 @@
                  </el-form-item>
                  <el-form-item v-if="dialogTitle == '编辑项目'" label="文件：">
                     <el-button type="default" @click="uploadClick">上传</el-button>
-                    <input ref="fileInput" type="file" accept="image/*,application/pdf" style="display: none;" @change="fileChange">
+                    <input ref="fileInput" type="file" accept=".zip,.rar,.7z" style="display: none;" @change="fileChange">
                     <span class="file-name">{{ form.fileName }}</span>
+                    <span class="file-tips"><i class="el-icon-warning" style="color: #F56C6C"></i>请上传加密的压缩文件</span>
                  </el-form-item>
              </el-form>
              <span slot="footer" class="dialog-footer">
@@ -137,11 +138,11 @@
                  <el-button type="primary" @click="sure">确 定</el-button>
              </span>
          </el-dialog>
-         <el-dialog :title="viewTitle" class="view-dialog" :visible.sync="viewVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeViewDialog">
+         <el-dialog :title="viewTitle" class="view-dialog" :visible.sync="viewVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeViewDialog">
             <iframe v-if="fileType === 'PDF'" :src="fileUrl" frameborder="0"></iframe>
             <el-image v-else :src="fileUrl" :preview-src-list="[fileUrl]" fit="contain"></el-image>
          </el-dialog>
-        <el-dialog title="审核" :visible.sync="incomeVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeIncomeDialog">
+        <el-dialog title="审核" :visible.sync="incomeVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeIncomeDialog">
             <el-form :model="incomeForm" ref="incomeForm" :rules="incomeRules">
                 <el-form-item label="合同凭证号：" prop="voucherNo">
                     <el-input v-model="incomeForm.voucherNo" clearable placeholder="请输入"></el-input>
@@ -161,7 +162,7 @@
                  <el-button type="primary" @click="sureIncome">确 定</el-button>
              </span>
         </el-dialog>
-        <el-dialog title="回款" :visible.sync="backVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeBackDialog">
+        <el-dialog title="回款" :visible.sync="backVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeBackDialog">
             <el-form :model="backForm" ref="backForm" :rules="backRules">
                 <el-form-item label="回款金额：" prop="backMoney">
                     <el-input-number :controls="false" v-model="backForm.backMoney"></el-input-number>
@@ -254,7 +255,8 @@ export default {
     },
     computed: {
         ...mapGetters([
-            'editable'
+            'editable',
+            'roles'
         ])
     },
     created() {
@@ -318,14 +320,22 @@ export default {
         async checkFile(key) {
             const { data } = await checkFileUrl(key)
             this.fileUrl = data.url
-            const keyarr = key.split('.')
-            if (keyarr[keyarr.length - 1] === 'pdf') {
-                this.fileType = 'PDF'
-            } else {
-                this.fileType = 'IMAGE'
-            }
-            this.viewTitle = "合同文件"
-            this.viewVisible = true
+            const a = document.createElement('a')
+            a.href = this.fileUrl
+            a.download = "合同文件"
+            a.style.display = 'none'
+
+            document.body.appendChild(a)
+            a.click()
+            document.body.removeChild(a)
+            // const keyarr = key.split('.')
+            // if (keyarr[keyarr.length - 1] === 'pdf') {
+            //     this.fileType = 'PDF'
+            // } else {
+            //     this.fileType = 'IMAGE'
+            // }
+            // this.viewTitle = "合同文件"
+            // this.viewVisible = true
         },
         closeViewDialog(){
             this.viewVisible = false
@@ -397,9 +407,6 @@ export default {
                         await createProject(obj)
                         this.$message.success('新增项目成功')
                     } else {
-                        if (!obj.fileKey) {
-                            return this.$message.error('请上传合同文件')
-                        }
                         await updateProject(obj)
                         this.$message.success('编辑项目成功')
                     }
@@ -439,78 +446,91 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.app-container{
-    width: 100%;
-    height: 100%;
-    .list-top{
-        width: 100%;
-        padding: 20px;
-        display: flex;
-        align-items: center;
-        border: 1px solid #ebebeb;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        .search-item{
-            display: flex;
-            align-items: center;
-            margin-right: 20px;
-            justify-content: flex-start;
-            .search-label{
-                font-size: 14px;
-                color: #222;
-                width: 50px;
-            }
-        }
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  .list-top {
+    .search-item {
+      .search-label {
+        min-width: 58px;
+      }
+
+      .el-input,
+      .el-select,
+      .el-date-editor {
+        flex: 1;
+      }
     }
-    .list-box{
-        width: 100%;
-        height: calc(100% - 98px);
-        margin-bottom: 20px;
-        .el-table{
-            ::v-deep .el-table__body-wrapper{
-                height: calc(100% - 44px)!important;
-                overflow-y: auto;
-            }
-        }
+  }
+
+  .list-box {
+    flex: 1;
+    display: flex;
+    min-height: 420px;
+
+    .el-table {
+      flex: 1;
+
+      ::v-deep .el-table__body-wrapper {
+        height: calc(100% - 48px) !important;
+        overflow-y: auto;
+      }
     }
+  }
 }
 
-.el-dialog__wrapper ::v-deep .el-dialog{
-    .el-form{
-        .el-form-item{
-            display: flex;
-            align-items: center;
-            .el-form-item__label{
-                width: 120px;
-                text-align: right;
-            }
-            .el-form-item__content{
-                width: calc(100% - 120px);
-                .el-input-number{
-                    width: 100%;
-                    .el-input__inner{
-                        width: 100%;
-                        text-align: left;
-                    }
-                }
-            }
-        }
+.el-dialog__wrapper ::v-deep .el-dialog {
+  .el-form-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+
+    .el-form-item__label {
+      width: 124px;
+      padding-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: right;
     }
+
+    .el-form-item__content {
+      width: calc(100% - 124px);
+
+      .el-input-number {
+        width: 100%;
+
+        .el-input__inner {
+          width: 100%;
+          text-align: left;
+        }
+      }
+    }
+  }
 }
-.el-dialog__wrapper.view-dialog{
-    ::v-deep .el-dialog{
-        width: 90%;
-        height: 90%;
-        .el-dialog__header{
-            height: 54px;
-        }
-        .el-dialog__body{
-            height: calc(100% - 54px);
-            .el-image{
-                width: 100%;
-                height: 100%;
-            }
-        }
+
+.el-dialog__wrapper.view-dialog {
+  ::v-deep .el-dialog {
+    width: min(1080px, calc(100vw - 32px));
+    height: min(780px, calc(100vh - 32px));
+
+    .el-dialog__body {
+      height: calc(100% - 74px);
+
+      .el-image,
+      iframe {
+        width: 100%;
+        height: 100%;
+      }
     }
+  }
+}
+
+@media (max-width: 900px) {
+  .el-dialog__wrapper ::v-deep .el-dialog {
+    width: calc(100vw - 32px) !important;
+  }
 }
 </style>

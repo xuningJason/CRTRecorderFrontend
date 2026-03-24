@@ -63,127 +63,14 @@ export const constantRoutes = [
     hidden: true
   },
   {
-    path: '',
-    component: Layout,
-    redirect: 'index',
-    children: [
-      {
-        path: '/index',
-        component: () => import('@/views/index'),
-        name: 'Index',
-        meta: { title: '首页', icon: 'dashboard', affix: true }
-      }
-    ]
-  },
-  {
-    path: '/user',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'profile',
-        component: () => import('@/views/system/user/profile/index'),
-        name: 'Profile',
-        meta: { title: '记录查询', icon: 'order' }
-      }
-    ]
-  },
-  {
-    path: '/management',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'user',
-        component: () => import('@/views/user'),
-        name: 'UserManagement',
-        meta: { title: '用户管理', icon: 'user' }
-      }
-    ]
-  },
-  {
-    path: '/taskManagement',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'task',
-        component: () => import('@/views/task'),
-        name: 'TaskManagement',
-        meta: { title: '任务管理', icon: 'task' }
-      }
-    ]
-  },
-  {
-    path: '/missionManagement',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'mission',
-        component: () => import('@/views/mission'),
-        name: 'MissionManagement',
-        meta: { title: '学习交流', icon: 'task' }
-      }
-    ]
-  },
-  {
-    path: '/menuManagement',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'menu',
-        component: () => import('@/views/menus'),
-        name: 'MenuManagement',
-        meta: { title: '菜单管理', icon: 'menu' }
-      }
-    ]
-  },
-  {
-    path: '/roleManagement',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'role',
-        component: () => import('@/views/role'),
-        name: 'RoleManagement',
-        meta: { title: '角色管理', icon: 'role' }
-      }
-    ]
-  },
-  {
-    path: '/projectManagement',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'project',
-        component: () => import('@/views/project'),
-        name: 'ProjectManagement',
-        meta: { title: '项目管理', icon: 'project' }
-      }
-    ]
-  },
-  {
-    path: '/expendManagement',
-    component: Layout,
-    redirect: 'noredirect',
-    children: [
-      {
-        path: 'expend',
-        component: () => import('@/views/expend'),
-        name: 'ExpendManagement',
-        meta: { title: '支出管理', icon: 'expend' }
-      }
-    ]
+    path: '/',
+    redirect: '/index',
+    hidden: true
   }
 ]
 
 // 动态路由，基于用户权限动态去加载
-export const
-    dynamicRoutes = [
+export const dynamicRoutes = [
   {
     path: '/system/user-auth',
     component: Layout,
@@ -201,8 +88,8 @@ export const
 ]
 
 // 防止连续点击多次路由报错
-let routerPush = Router.prototype.push;
-let routerReplace = Router.prototype.replace;
+const routerPush = Router.prototype.push
+const routerReplace = Router.prototype.replace
 // push
 Router.prototype.push = function push(location) {
   return routerPush.call(this, location).catch(err => err)

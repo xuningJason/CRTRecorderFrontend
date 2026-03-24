@@ -1,6 +1,8 @@
 <template>
     <div class="app-container">
-        <el-button type="primary" class="add-role-btn" @click="addRole">新增角色</el-button>
+        <div class="list-top action-bar">
+            <el-button type="primary" class="add-role-btn" @click="addRole">新增角色</el-button>
+        </div>
         <div class="list-box">
             <el-table
                 :data="tableData"
@@ -35,7 +37,7 @@
                 </el-table-column>
             </el-table>
         </div>
-        <el-dialog :visible.sync="dialogVisible" :close-on-click-modal="false" :title="dialogTitle" :center="true" destroy-on-close @close="closeDialog">
+        <el-dialog :visible.sync="dialogVisible" :close-on-click-modal="false" :title="dialogTitle" :center="true" destroy-on-close append-to-body @close="closeDialog">
             <el-form :model="form" ref="form" :rules="rules">
                 <el-form-item label="角色名：" prop="name">
                     <el-input v-model="form.name" clearable placeholder="请输入"></el-input>
@@ -142,25 +144,54 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.add-role-btn{
-    margin-bottom: 20px;
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
-.list-box{
-    height: calc(100% - 56px);
+
+.action-bar {
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
-.el-dialog__wrapper ::v-deep .el-dialog{
-    .el-form{
-        .el-form-item{
-            display: flex;
-            align-items: center;
-            .el-form-item__label{
-                width: 100px;
-                text-align: right;
-            }
-            .el-form-item__content{
-                width: calc(100% - 100px);
-            }
-        }
+
+.list-box {
+  flex: 1;
+  min-height: 420px;
+}
+
+.el-dialog__wrapper ::v-deep .el-dialog {
+  .el-form-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+
+    .el-form-item__label {
+      width: 104px;
+      padding-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: right;
     }
+
+    .el-form-item__content {
+      width: calc(100% - 104px);
+    }
+  }
+
+  .el-checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .el-dialog__wrapper ::v-deep .el-dialog {
+    width: calc(100vw - 32px) !important;
+  }
 }
 </style>

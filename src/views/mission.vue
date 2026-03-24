@@ -91,7 +91,7 @@
                 </el-table-column>
             </el-table>
         </div>
-        <el-dialog :title="title" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeDialog">
+        <el-dialog :title="title" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeDialog">
             <el-form :model="form" ref="form" :rules="rules">
                 <el-form-item label="项目：" prop="projectName">
                     <el-input v-model="form.projectName" clearable placeholder="请输入项目"></el-input>
@@ -111,7 +111,7 @@
                 <el-button type="primary" @click="sure">确 定</el-button>
             </span>
         </el-dialog>
-        <el-dialog title="编辑备注" :visible.sync="remarkDialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeRemarkDialog">
+        <el-dialog title="编辑备注" :visible.sync="remarkDialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeRemarkDialog">
             <el-form :model="remarkForm">
                 <el-form-item label="备注：">
                     <el-input type="textarea" v-model="remarkForm.remark" :autosize="false" resize="none" :rows="3"></el-input>
@@ -320,55 +320,64 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.app-container{
-    width: 100%;
-    height: 100%;
-    .list-top{
-      width: 100%;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      border: 1px solid #ebebeb;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      .search-item{
-        display: flex;
-        align-items: center;
-        margin-right: 20px;
-        justify-content: flex-start;
-        .search-label{
-          font-size: 14px;
-          color: #222;
-          width: 50px;
-        }
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  .list-top {
+    .search-item {
+      .search-label {
+        min-width: 58px;
+      }
+
+      .el-input,
+      .el-select {
+        flex: 1;
       }
     }
-    .list-box{
-      width: 100%;
-      height: calc(100% - 98px);
-      margin-bottom: 20px;
-      .el-table{
-        ::v-deep .el-table__body-wrapper{
-          height: calc(100% - 44px)!important;
-          overflow-y: auto;
-        }
+  }
+
+  .list-box {
+    flex: 1;
+    display: flex;
+    min-height: 400px;
+
+    .el-table {
+      flex: 1;
+
+      ::v-deep .el-table__body-wrapper {
+        height: calc(100% - 48px) !important;
+        overflow-y: auto;
       }
     }
+  }
 }
 
-.el-dialog__wrapper ::v-deep .el-dialog{
-        .el-form{
-            .el-form-item{
-                display: flex;
-                align-items: center;
-                .el-form-item__label{
-                    width: 100px;
-                    text-align: right;
-                }
-                .el-form-item__content{
-                    width: calc(100% - 100px);
-                }
-            }
-        }
+.el-dialog__wrapper ::v-deep .el-dialog {
+  .el-form-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+
+    .el-form-item__label {
+      width: 96px;
+      padding-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: right;
     }
+
+    .el-form-item__content {
+      width: calc(100% - 96px);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .el-dialog__wrapper ::v-deep .el-dialog {
+    width: calc(100vw - 32px) !important;
+  }
+}
 </style>

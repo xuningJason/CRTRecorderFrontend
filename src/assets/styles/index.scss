@@ -4,13 +4,15 @@
 @import './element-ui.scss';
 @import './sidebar.scss';
 @import './btn.scss';
+@import './crt-theme.scss';
 
 body {
   height: 100%;
+  min-height: 100%;
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 label {
@@ -19,12 +21,14 @@ label {
 
 html {
   height: 100%;
+  min-height: 100%;
   box-sizing: border-box;
   overflow: hidden;
 }
 
 #app {
   height: 100%;
+  min-height: 100vh;
   overflow: hidden;
 }
 
@@ -123,10 +127,20 @@ aside {
 
 //main-container全局样式
 .app-container {
-  padding: 20px;
   width: 100%;
-  height: calc(100vh - 50px)!important;
-  overflow: hidden;
+  overflow: visible;
+}
+
+@media (max-width: 992px) {
+  html,
+  body {
+    overflow: auto;
+  }
+
+  #app {
+    height: auto;
+    overflow: visible;
+  }
 }
 
 .components-container {

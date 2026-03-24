@@ -65,7 +65,7 @@
                 </template>
             </el-table-column>
         </el-table>
-        <el-dialog title="编辑限额" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close>
+        <el-dialog title="编辑限额" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body>
             <el-form :model="form" ref="form" :rules="rules">
                 <el-form-item label="限额：" prop="amountLimit">
                     <el-input-number step-strictly :precision="1" :controls="false" placeholder="请输入限额值" :min="1" v-model="form.amountLimit"></el-input-number>
@@ -76,7 +76,7 @@
                 <el-button type="primary" @click="sureUpdateAmountLimit">确 定</el-button>
             </span>
         </el-dialog>
-        <el-dialog title="编辑角色" :visible.sync="roleDialogVisible" :close-on-click-modal="false" destroy-on-close width="800" :center="true" @close="closeRoleDialog">
+        <el-dialog title="编辑角色" :visible.sync="roleDialogVisible" :close-on-click-modal="false" destroy-on-close width="800" :center="true" append-to-body @close="closeRoleDialog">
             <el-form :model="roleForm" ref="roleForm" :rules="roleRules">
                 <el-form-item label="角色：" prop="roles">
                     <el-checkbox-group v-model="roleForm.roles">
@@ -262,25 +262,34 @@ export default {
 </script>
 
 <style scoped lang="scss">
-    .app-container .el-table{
-        ::v-deep .el-table__body-wrapper{
-          height: calc(100% - 44px)!important;
-          overflow-y: auto;
-        }
-      }
-      .el-dialog__wrapper ::v-deep .el-dialog{
-        width: 400px;
-        .el-form{
-            .el-form-item{
-                .el-input-number{
-                    .el-input__inner{
-                        text-align: left;
-                    }
-                }
-                .el-form-item__error{
-                    padding-left: 70px;
-                }
-            }
-        }
-      }
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  .el-table {
+    flex: 1;
+
+    ::v-deep .el-table__body-wrapper {
+      height: calc(100% - 48px) !important;
+      overflow-y: auto;
+    }
+  }
+}
+
+.el-dialog__wrapper ::v-deep .el-dialog {
+  width: min(420px, calc(100vw - 32px));
+
+  .el-form-item {
+    margin-bottom: 18px;
+  }
+
+  .el-input-number .el-input__inner {
+    text-align: left;
+  }
+
+  .el-form-item__error {
+    padding-left: 70px;
+  }
+}
 </style>

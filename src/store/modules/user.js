@@ -14,7 +14,8 @@ const user = {
     permissions: [],
     editable: false,
     employee: false,
-    external: false
+    external: false,
+    userId: ''
   },
 
   mutations: {
@@ -23,6 +24,9 @@ const user = {
     },
     SET_ID: (state, id) => {
       state.id = id
+    },
+    SET_USERID: (state, id) => {
+      state.userId = id
     },
     SET_NAME: (state, name) => {
       state.name = name
@@ -81,6 +85,7 @@ const user = {
           commit('SET_EMPLOYEE', user.employee)
           commit('SET_PHONE', user.phoneNumber)
           commit('SET_ID', user.userId)
+          commit('SET_USERID', user._id)
           commit('SET_NAME', user.userName)
           commit('SET_AVATAR', avatar)
           commit('SET_EXTERNAL', user.external || false)

@@ -26,6 +26,12 @@
                     ></el-option>
                 </el-select>
             </div>
+            <div v-if="roles.indexOf('DEFAULT_AUDIT') > -1" class="search-item audit-user-item">
+                <span class="search-label">审批人：</span>
+                <el-radio-group v-model="params.wishAuditUser">
+                    <el-radio v-for="(item, index) in wishAuditArr" :key="index" :label="item.id">{{ item.name }}</el-radio>
+                </el-radio-group>
+            </div>
             <el-button type="primary" style="width: 120px;" @click="search">查询</el-button>
             <el-button style="width: 120px;" @click="addExpend">新增支出</el-button>
         </div>
@@ -90,6 +96,15 @@
                     </template>
                 </el-table-column>
                 <el-table-column
+                    label="回单附件"
+                    align="center"
+                >
+                    <template slot-scope="scope">
+                        <span v-if="!scope.row.backFileKey" style="color: #ed5565;">无</span>
+                        <el-button type="text" v-if="scope.row.backFileKey" style="color: #67C23A;" @click="checkFile(scope.row.backFileKey)">查看</el-button>
+                    </template>
+                </el-table-column>
+                <el-table-column
                     label="发票附件"
                     align="center"
                 >
@@ -129,8 +144,8 @@
                     min-width="140"
                 >
                     <template slot-scope="scope">
-                        <el-button type="text" v-if="editable" :disabled="scope.row.auditStatus !== 0" @click="audit(scope.row)">审批</el-button>
-                        <el-button type="text" v-if="editable" :disabled="scope.row.auditStatus !== 1" @click="makePayment(scope.row)">打款</el-button>
+                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1 && userId === scope.row.wishAuditUser" :disabled="scope.row.auditStatus !== 0" @click="audit(scope.row)">审批</el-button>
+                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.auditStatus !== 1" @click="makePayment(scope.row)">打款</el-button>
                         <el-button type="text" style="color: #67C23A;" @click="addTax(scope.row._id)">添加发票</el-button>
                         <el-button type="text" style="color: #F56C6C;" @click="deleteExpend(scope.row._id)">删除</el-button>
                     </template>
@@ -149,7 +164,7 @@
                 :total="total"
             ></el-pagination>
         </div>
-        <el-dialog title="创建支出" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeDialog">
+        <el-dialog title="创建支出" :visible.sync="dialogVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeDialog">
             <el-form :model="form" ref="form" :rules="rules">
                 <el-form-item label="项目：" prop="projectId">
                     <el-select v-model="form.projectId" clearable placeholder="请选择">
@@ -177,6 +192,16 @@
                 <el-form-item label="支出日期：" prop="expendDate">
                     <el-date-picker v-model="form.expendDate" disabled type="date" placeholder="请选择支出时间" value-format="yyyy-MM-dd"></el-date-picker>
                 </el-form-item>
+                <el-form-item label="审核人：" prop="wishAuditUser">
+                    <el-select v-model="form.wishAuditUser" placeholder="请选择">
+                        <el-option
+                            v-for="item in userList"
+                            :key="item._id"
+                            :label="item.userName"
+                            :value="item._id"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
                 <el-form-item label="备注：">
                     <el-input clearable v-model="form.remark" placeholder="请输入"></el-input>
                 </el-form-item>
@@ -191,7 +216,7 @@
                  <el-button type="primary" @click="sure">确 定</el-button>
              </span>
         </el-dialog>
-        <el-dialog title="添加发票" :visible.sync="taxVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeTaxDialog">
+        <el-dialog title="添加发票" :visible.sync="taxVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeTaxDialog">
             <el-form :model="taxForm" ref="taxForm" :rules="taxRules">
                 <el-form-item label="发票：" prop="taxFileKey">
                     <el-button @click="uploadTax">上传</el-button>
@@ -204,14 +229,31 @@
                  <el-button type="primary" @click="sureAddTax">确 定</el-button>
              </span>
         </el-dialog>
-        <el-dialog title="附件凭证" class="view-dialog" :visible.sync="viewVisible" :close-on-click-modal="false" :center="true" destroy-on-close @close="closeViewDialog">
+        <el-dialog title="附件凭证" class="view-dialog" :visible.sync="viewVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeViewDialog">
             <iframe v-if="fileType === 'PDF'" :src="fileUrl" frameborder="0"></iframe>
             <el-image v-else :src="fileUrl" :preview-src-list="[fileUrl]" fit="contain"></el-image>
+        </el-dialog>
+        <el-dialog title="打款" :visible.sync="payVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closePayDialog">
+            <div class="pay-tips">
+                {{ `项目：${payTip.projectName}，支出：${payTip.amount}，请查看凭证确认后打款并上传回单` }}
+            </div>
+            <el-form :model="payForm" ref="payForm" :rules="payRules">
+                <el-form-item label="回单：" prop="backFileKey">
+                    <el-button @click="uploadPayBack">上传</el-button>
+                    <input ref="payFileInput" type="file" accept="image/*,application/pdf" style="display: none;" @change="payFileChange">
+                    <span>{{ payForm.payFileName }}</span>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                 <el-button @click="closePayDialog">取 消</el-button>
+                 <el-button type="primary" @click="sureAddPayBack">确 定</el-button>
+             </span>
         </el-dialog>
     </div>
 </template>
 
 <script>
+import { getUserList } from '@/api/login'
 import { checkFileUrl, getProjectList, uploadFile } from '@/api/project'
 import { createExpend, getExpendList, deleteExpend, auditExpend, addTaxFile, makePayment } from '@/api/expend'
 import { mapGetters } from 'vuex'
@@ -219,10 +261,14 @@ export default {
     name: 'Project',
     data() {
         return {
+            wishAuditArr: [
+                { id: '', name: '全部' }
+            ],
             params: {
                 projectId: '',
                 startTime: '',
-                endTime: ''
+                endTime: '',
+                wishAuditUser: ''
             },
             total: 0,
             pageParams: {
@@ -271,14 +317,16 @@ export default {
                 fileName: '',
                 expendDate: '',
                 remark: '',
-                expendType: ''
+                expendType: '',
+                wishAuditUser: ''
             },
             rules: {
                 projectId: [{ required: true, message: '请选择项目', trigger: 'change' }],
                 amount: [{ required: true, message: '请输入金额', trigger: 'blur' }],
                 expendDate: [{ required: true, message: '请选择支出时间', trigger: 'change' }],
                 expendType: [{ required: true, message: '请选择支出类型', trigger: 'change' }],
-                fileKey: [{ required: true, message: '请上传文件' }]
+                fileKey: [{ required: true, message: '请上传文件' }],
+                wishAuditUser: [{ required: true, message: '请选择指定审批人', trigger: 'change' }],
             },
             dialogVisible: false,
             fileUrl: '',
@@ -292,34 +340,93 @@ export default {
             },
             taxRules: {
                 taxFileKey: [{ required: true, message: '请上传文件' }]
+            },
+            userList: [],
+            payVisible: false,
+            payForm: {
+                id: '',
+                projectId: '',
+                backFileKey: '',
+                payFileName: ''
+            },
+            payTip: {
+                projectName: '',
+                amount: 0
+            },
+            payRules: {
+                backFileKey: [{ required: true, message: '请上传回单' }]
             }
         }
     },
     computed: {
         ...mapGetters([
-            'editable'
+            'editable',
+            'roles',
+            'userId',
+            'name'
         ])
     },
     async created() {
+        if (this.roles.indexOf('DEFAULT_AUDIT') > -1) {
+            this.$set(this.wishAuditArr, 1, { id: this.userId, name: this.name })
+        }
+        this.getAuditRoleUsers()
         this.getMonthRange()
         await this.getProjectList()
         this.search()
     },
     methods: {
-        makePayment(row) {
-            this.$confirm(`项目：${row.projectName}，支出：￥ ${row.amount}，请查看凭证确认后打款`, '提示', {
-                confirmButtonText: '确定',
-                cancelButtonText: '取消',
-                type: 'warning'
-            }).then(async () => {
-                const obj = {
-                    id: row._id,
-                    projectId: row.projectId
+        closePayDialog() {
+            this.payForm = {
+                id: '',
+                projectId: '',
+                backFileKey: '',
+                payFileName: ''
+            }
+            this.payTip = {
+                projectName: '',
+                amount: 0
+            }
+            this.payVisible = false
+        },
+        sureAddPayBack() {
+            this.$refs.payForm.validate(async (valid) => {
+                if (valid) {
+                    const obj = {
+                        id: this.payForm.id,
+                        projectId: this.payForm.projectId,
+                        backFileKey: this.payForm.backFileKey
+                    }
+                    await makePayment(obj)
+                    this.$message.success('打款成功')
+                    this.closePayDialog()
+                    this.getExpendList()
                 }
-                await makePayment(obj)
-                this.$message.success('打款成功')
-                this.getExpendList()
             })
+        },
+        async getAuditRoleUsers() {
+            const { data } = await getUserList()
+            this.userList = data.filter(item => item.userName).filter(m => m.role.length && m.role.findIndex(n => n.type === 'DEFAULT_AUDIT') > -1)
+        },
+        makePayment(row) {
+            this.payForm.id = row._id
+            this.payForm.projectId = row.projectId
+            this.payTip.projectName = row.projectName
+            this.payTip.amount = row.amount
+            this.payVisible = true
+            // this.$confirm(`项目：${row.projectName}，支出：￥ ${row.amount}，请查看凭证确认后打款`, '提示', {
+            //     confirmButtonText: '确定',
+            //     cancelButtonText: '取消',
+            //     type: 'warning'
+            // }).then(async () => {
+            //     const obj = {
+            //         id: row._id,
+            //         projectId: row.projectId
+            //     }
+            //     await makePayment(obj)
+            //     this.$message.success('打款成功')
+            //     this.getExpendList()
+            // })
         },
         getMonthRange() {
             const d = new Date()
@@ -383,6 +490,15 @@ export default {
             }
             this.viewVisible = true
         },
+        uploadPayBack() {
+            this.$refs.payFileInput.value = ''
+            this.$refs.payFileInput.click()
+        },
+        async payFileChange(e) {
+            const f = e.target.files && e.target.files[0]
+            if (!f) return
+            await this.uploadFile(f, 'pay')
+        },
         uploadTax() {
             this.$refs.taxFileInput.value = ''
             this.$refs.taxFileInput.click()
@@ -410,10 +526,14 @@ export default {
                     this.$set(this.form, 'fileKey', data.objectKey)
                     this.$set(this.form, 'fileName', data.originalName)
                     this.$refs.form.clearValidate('fileKey')
-                } else {
+                } else if (t === 'tax') {
                     this.$set(this.taxForm, 'taxFileKey', data.objectKey)
                     this.$set(this.taxForm, 'taxFileName', data.originalName)
                     this.$refs.taxForm.clearValidate('taxFileKey')
+                } else if (t === 'pay') {
+                    this.$set(this.payForm, 'backFileKey', data.objectKey)
+                    this.$set(this.payForm, 'payFileName', data.originalName)
+                    this.$refs.payForm.clearValidate('backFileKey')
                 }
             } catch {
                 this.$message.error('上传文件失败')
@@ -491,7 +611,8 @@ export default {
                 fileKey: '',
                 expendDate: '',
                 remark: '',
-                expendType: ''
+                expendType: '',
+                wishAuditUser: ''
             }
         },
         sure() {
@@ -511,85 +632,141 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.app-container{
-    width: 100%;
-    height: 100%;
-    .list-top{
-        width: 100%;
-        padding: 20px;
-        display: flex;
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  .list-top {
+    .search-item {
+      .search-label {
+        min-width: 82px;
+      }
+
+      .el-input,
+      .el-select,
+      .el-date-editor,
+      .el-radio-group {
+        flex: 1;
+      }
+    }
+
+    .audit-user-item {
+      flex: 0 0 auto;
+      min-width: auto;
+      align-self: center;
+      min-height: 40px;
+      align-items: center;
+
+      .el-radio-group {
+        flex: 0 0 auto;
+        width: auto;
+        display: inline-flex;
         align-items: center;
-        border: 1px solid #ebebeb;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        .search-item{
-            display: flex;
-            align-items: center;
-            margin-right: 20px;
-            justify-content: flex-start;
-            .search-label{
-                font-size: 14px;
-                color: #222;
-                width: 80px;
-            }
-        }
+        gap: 18px;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .search-label {
+        line-height: 1;
+      }
+
+      ::v-deep .el-radio {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 0;
+        line-height: 1;
+      }
+
+      ::v-deep .el-radio__label {
+        display: inline-flex;
+        align-items: center;
+        padding-left: 8px;
+        line-height: 1;
+      }
     }
-    .list-box{
+  }
+
+  .list-box {
+    flex: 1;
+    display: flex;
+    min-height: 360px;
+
+    .el-table {
+      flex: 1;
+
+      ::v-deep .el-table__body-wrapper {
+        height: calc(100% - 48px) !important;
+        overflow-y: auto;
+      }
+    }
+  }
+}
+
+.el-dialog__wrapper ::v-deep .el-dialog {
+  .el-form-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 18px;
+
+    .el-form-item__label {
+      width: 124px;
+      padding-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .el-form-item__content {
+      width: calc(100% - 124px);
+
+      .el-input-number,
+      .el-select {
         width: 100%;
-        height: calc(100% - 98px - 50px);
-        margin-bottom: 20px;
-        .el-table{
-            ::v-deep .el-table__body-wrapper{
-                height: calc(100% - 44px)!important;
-                overflow-y: auto;
-            }
-        }
+      }
+
+      .el-input-number .el-input__inner,
+      .el-select .el-input__inner {
+        width: 100%;
+        text-align: left;
+      }
     }
+  }
 }
 
+.el-dialog__wrapper.view-dialog {
+  ::v-deep .el-dialog {
+    width: min(1080px, calc(100vw - 32px));
+    height: min(780px, calc(100vh - 32px));
 
-.el-dialog__wrapper ::v-deep .el-dialog{
-    .el-form{
-        .el-form-item{
-            display: flex;
-            align-items: center;
-            .el-form-item__label{
-                width: 120px;
-                text-align: right;
-            }
-            .el-form-item__content{
-                width: calc(100% - 120px);
-                .el-input-number{
-                    width: 100%;
-                    .el-input__inner{
-                        width: 100%;
-                        text-align: left;
-                    }
-                }
-                .el-select{
-                    width: 100%;
-                    .el-input__inner{
-                        width: 100%;
-                    }
-                }
-            }
-        }
+    .el-dialog__body {
+      height: calc(100% - 74px);
+
+      .el-image,
+      iframe {
+        width: 100%;
+        height: 100%;
+      }
     }
+  }
 }
-.el-dialog__wrapper.view-dialog{
-    ::v-deep .el-dialog{
-        width: 90%;
-        height: 90%;
-        .el-dialog__header{
-            height: 54px;
-        }
-        .el-dialog__body{
-            height: calc(100% - 54px);
-            .el-image{
-                width: 100%;
-                height: 100%;
-            }
-        }
-    }
+
+.pay-tips {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  color: #aa6a0f;
+  font-size: 15px;
+  line-height: 1.8;
+  text-align: center;
+  background: rgba(210, 138, 31, 0.12);
+}
+
+@media (max-width: 900px) {
+  .el-dialog__wrapper ::v-deep .el-dialog {
+    width: calc(100vw - 32px) !important;
+  }
 }
 </style>
