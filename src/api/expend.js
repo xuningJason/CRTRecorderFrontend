@@ -46,3 +46,11 @@ export function makePayment(params) {
         params
     })
 }
+
+export function editRemark(data) {
+    return request({
+        url: '/editRemark',
+        method: 'POST',
+        data
+    })
+}

@@ -115,9 +115,14 @@
                 </el-table-column>
                 <el-table-column
                     label="状态"
-                    prop="auditStatusName"
                     align="center"
-                ></el-table-column>
+                >
+                    <template slot-scope="scope">
+                        <span :class="['audit-status-badge', `audit-status-${scope.row.auditStatus}`]">
+                            {{ scope.row.auditStatusName }}
+                        </span>
+                    </template>
+                </el-table-column>
                 <el-table-column
                     label="审批人"
                     align="center"
@@ -147,6 +152,7 @@
                         <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1 && userId === scope.row.wishAuditUser" :disabled="scope.row.auditStatus !== 0" @click="audit(scope.row)">审批</el-button>
                         <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.auditStatus !== 1" @click="makePayment(scope.row)">打款</el-button>
                         <el-button type="text" style="color: #67C23A;" @click="addTax(scope.row._id)">添加发票</el-button>
+                        <el-button type="text" @click="addRemark(scope.row._id, scope.row.remark)">备注</el-button>
                         <el-button type="text" style="color: #F56C6C;" @click="deleteExpend(scope.row._id)">删除</el-button>
                     </template>
                 </el-table-column>
@@ -249,13 +255,24 @@
                  <el-button type="primary" @click="sureAddPayBack">确 定</el-button>
              </span>
         </el-dialog>
+        <el-dialog title="备注" :visible.sync="remarkVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeRemarkDialog">
+            <el-form :model="remarkForm" ref="remarkForm" :rules="remarkRules">
+                <el-form-item label="备注：" prop="remark">
+                    <el-input type="textarea" v-model="remarkForm.remark" clearable placeholder="请输入"></el-input>
+                </el-form-item>
+            </el-form>
+            <span slot="footer" class="dialog-footer">
+                 <el-button @click="closeRemarkDialog">取 消</el-button>
+                 <el-button type="primary" @click="sureAddRemark">确 定</el-button>
+             </span>
+        </el-dialog>
     </div>
 </template>
 
 <script>
 import { getUserList } from '@/api/login'
 import { checkFileUrl, getProjectList, uploadFile } from '@/api/project'
-import { createExpend, getExpendList, deleteExpend, auditExpend, addTaxFile, makePayment } from '@/api/expend'
+import { createExpend, getExpendList, deleteExpend, auditExpend, addTaxFile, makePayment, editRemark } from '@/api/expend'
 import { mapGetters } from 'vuex'
 export default {
     name: 'Project',
@@ -355,6 +372,14 @@ export default {
             },
             payRules: {
                 backFileKey: [{ required: true, message: '请上传回单' }]
+            },
+            remarkVisible: false,
+            remarkForm: {
+                id: '',
+                remark: ''
+            },
+            remarkRules: {
+                remark: [{ required: true, message: '请填写备注', trigger: 'blur' }]
             }
         }
     },
@@ -368,7 +393,7 @@ export default {
     },
     async created() {
         if (this.roles.indexOf('DEFAULT_AUDIT') > -1) {
-            this.$set(this.wishAuditArr, 1, { id: this.userId, name: this.name })
+            this.$set(this.wishAuditArr, 1, { id: this.userId, name: '待处理' })
         }
         this.getAuditRoleUsers()
         this.getMonthRange()
@@ -450,12 +475,39 @@ export default {
                 }
             })
         },
+        sureAddRemark() {
+            this.$refs.remarkForm.validate(async (valid) => {
+                if (valid) {
+                    await editRemark(this.remarkForm)
+                    this.$message.success('添加备注成功')
+                    this.closeRemarkDialog()
+                    this.getExpendList()
+                }
+            })
+        },
+        closeRemarkDialog() {
+            this.remarkForm = {
+                id: '',
+                remark: ''
+            }
+            this.remarkVisible = false
+        },
+        addRemark(id, remark) {
+            this.remarkForm.id = id
+            this.remarkForm.remark = remark
+            this.remarkVisible = true
+        },
         addTax(id) {
             this.taxForm.id = id
             this.taxVisible = true
         },
         closeTaxDialog() {
             this.taxVisible = false
+            this.taxForm = {
+                id: '',
+                taxFileKey: '',
+                taxFileName: ''
+            }
         },
         handleTimeView(time) {
             const date = new Date(time)
@@ -609,6 +661,7 @@ export default {
                 projectId: '',
                 amount: 0,
                 fileKey: '',
+                fileName: '',
                 expendDate: '',
                 remark: '',
                 expendType: '',
@@ -762,6 +815,41 @@ export default {
   line-height: 1.8;
   text-align: center;
   background: rgba(210, 138, 31, 0.12);
+}
+
+.audit-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  word-break: keep-all;
+  box-sizing: border-box;
+}
+
+.audit-status-0 {
+  color: var(--crt-danger);
+  background: var(--crt-danger-soft);
+  border-color: rgba(212, 79, 95, 0.2);
+}
+
+.audit-status-1 {
+  color: var(--crt-warning);
+  background: var(--crt-warning-soft);
+  border-color: rgba(210, 138, 31, 0.24);
+}
+
+.audit-status-2 {
+  color: var(--crt-success);
+  background: var(--crt-success-soft);
+  border-color: rgba(31, 157, 115, 0.2);
 }
 
 @media (max-width: 900px) {
