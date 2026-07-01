@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <div class="app-container">
         <div class="list-top">
             <div class="search-item">
@@ -25,6 +25,12 @@
                         :value="item._id"
                     ></el-option>
                 </el-select>
+            </div>
+            <div class="search-item source-search-item">
+                <span class="search-label">支出来源：</span>
+                <el-checkbox-group v-model="params.sourceId" class="source-checkbox-group">
+                    <el-checkbox v-for="item in sourceList" :key="item.id" :label="item.id">{{ item.sourceName }}</el-checkbox>
+                </el-checkbox-group>
             </div>
             <div v-if="roles.indexOf('DEFAULT_AUDIT') > -1" class="search-item audit-user-item">
                 <span class="search-label">审批人：</span>
@@ -79,12 +85,24 @@
                     label="支出金额"
                     align="center"
                     prop="amount"
-                >
-                </el-table-column>
+                ></el-table-column>
                 <el-table-column
-                    label="费用类型"
+                    label="支出类别"
                     align="center"
                     prop="expendTypeName"
+                ></el-table-column>
+                <el-table-column
+                    label="支出来源"
+                    align="center"
+                >
+                    <template slot-scope="scope">
+                        <span :class="['source-badge', `source-badge-${scope.row.sourceId}`]">{{ scope.row.sourceName }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column
+                    label="结算方式"
+                    align="center"
+                    prop="settlementTypeName"
                 ></el-table-column>
                 <el-table-column
                     label="凭证附件"
@@ -185,12 +203,32 @@
                 <el-form-item label="支出金额：" prop="amount">
                     <el-input-number :controls="false" v-model="form.amount"></el-input-number>
                 </el-form-item>
-                <el-form-item label="支出类型：" prop="expendType">
+                <el-form-item label="支出类别：" prop="expendType">
                     <el-select v-model="form.expendType" clearable placeholder="请选择">
                         <el-option
                             v-for="item in expendTypeList"
                             :key="item.id"
                             :label="item.value"
+                            :value="item.id"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="支出来源：" prop="sourceId">
+                    <el-select v-model="form.sourceId" clearable placeholder="请选择">
+                        <el-option
+                            v-for="item in sourceList"
+                            :key="item.id"
+                            :label="item.sourceName"
+                            :value="item.id"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="结算方式：" prop="expendType">
+                    <el-select v-model="form.settlementType" clearable placeholder="请选择">
+                        <el-option
+                            v-for="item in settlementTypes"
+                            :key="item.id"
+                            :label="item.name"
                             :value="item.id"
                         ></el-option>
                     </el-select>
@@ -260,6 +298,26 @@
                 <el-form-item label="备注：" prop="remark">
                     <el-input type="textarea" v-model="remarkForm.remark" clearable placeholder="请输入"></el-input>
                 </el-form-item>
+                <el-form-item label="支出来源：" prop="sourceId">
+                    <el-select v-model="remarkForm.sourceId" clearable placeholder="请选择">
+                        <el-option
+                            v-for="item in sourceList"
+                            :key="item.id"
+                            :label="item.sourceName"
+                            :value="item.id"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="结算方式：" prop="expendType">
+                    <el-select v-model="remarkForm.settlementType" clearable placeholder="请选择">
+                        <el-option
+                            v-for="item in settlementTypes"
+                            :key="item.id"
+                            :label="item.name"
+                            :value="item.id"
+                        ></el-option>
+                    </el-select>
+                </el-form-item>
             </el-form>
             <span slot="footer" class="dialog-footer">
                  <el-button @click="closeRemarkDialog">取 消</el-button>
@@ -285,8 +343,14 @@ export default {
                 projectId: '',
                 startTime: '',
                 endTime: '',
-                wishAuditUser: ''
+                wishAuditUser: '',
+                sourceId: [1]
             },
+            sourceList: [
+                { sourceName: 'CRT', id: 1 },
+                { sourceName: 'CUG', id: 2 },
+                { sourceName: 'ZHLH', id: 3 }
+            ],
             total: 0,
             pageParams: {
                 pageNum: 1,
@@ -327,6 +391,10 @@ export default {
                 { id: 1, value: '采购'},
                 { id: 2, value: '差旅'}
             ],
+            settlementTypes: [
+                { name: '报账', id: 1 },
+                { name: '转账', id: 2 }
+            ],
             form: {
                 projectId: '',
                 amount: 0,
@@ -335,15 +403,19 @@ export default {
                 expendDate: '',
                 remark: '',
                 expendType: '',
-                wishAuditUser: ''
+                wishAuditUser: '',
+                sourceId: [2],
+                settlementType: ''
             },
             rules: {
                 projectId: [{ required: true, message: '请选择项目', trigger: 'change' }],
                 amount: [{ required: true, message: '请输入金额', trigger: 'blur' }],
                 expendDate: [{ required: true, message: '请选择支出时间', trigger: 'change' }],
-                expendType: [{ required: true, message: '请选择支出类型', trigger: 'change' }],
+                expendType: [{ required: true, message: '请选择支出类别', trigger: 'change' }],
                 fileKey: [{ required: true, message: '请上传文件' }],
                 wishAuditUser: [{ required: true, message: '请选择指定审批人', trigger: 'change' }],
+                sourceId: [{ required: true, message: '请选择支出来源', trigger: 'change' }],
+                settlementType: [{ required: true, message: '请选择结算方式', trigger: 'change' }]
             },
             dialogVisible: false,
             fileUrl: '',
@@ -376,7 +448,9 @@ export default {
             remarkVisible: false,
             remarkForm: {
                 id: '',
-                remark: ''
+                remark: '',
+                sourceId: [2],
+                settlementType: ''
             },
             remarkRules: {
                 remark: [{ required: true, message: '请填写备注', trigger: 'blur' }]
@@ -665,7 +739,9 @@ export default {
                 expendDate: '',
                 remark: '',
                 expendType: '',
-                wishAuditUser: ''
+                wishAuditUser: '',
+                sourceId: [2],
+                settlementType: ''
             }
         },
         sure() {
@@ -701,6 +777,34 @@ export default {
       .el-date-editor,
       .el-radio-group {
         flex: 1;
+      }
+    }
+
+    .source-search-item {
+      align-items: center;
+
+      .source-checkbox-group {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        min-height: 40px;
+      }
+
+      ::v-deep .el-checkbox {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 0;
+      }
+
+      ::v-deep .el-checkbox__label {
+        display: inline-flex;
+        align-items: center;
+        padding-left: 8px;
+        line-height: 1;
+        color: var(--crt-text-2);
+        font-weight: 600;
       }
     }
 
@@ -845,11 +949,46 @@ export default {
   background: var(--crt-warning-soft);
   border-color: rgba(210, 138, 31, 0.24);
 }
-
 .audit-status-2 {
   color: var(--crt-success);
   background: var(--crt-success-soft);
   border-color: rgba(31, 157, 115, 0.2);
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  word-break: keep-all;
+  box-sizing: border-box;
+}
+
+.source-badge-1 {
+  color: #2f6fed;
+  background: rgba(47, 111, 237, 0.12);
+  border-color: rgba(47, 111, 237, 0.2);
+}
+
+.source-badge-2 {
+  color: var(--crt-success);
+  background: var(--crt-success-soft);
+  border-color: rgba(31, 157, 115, 0.2);
+}
+
+.source-badge-3 {
+  color: var(--crt-warning);
+  background: var(--crt-warning-soft);
+  border-color: rgba(210, 138, 31, 0.24);
 }
 
 @media (max-width: 900px) {
@@ -858,3 +997,5 @@ export default {
   }
 }
 </style>
+
+

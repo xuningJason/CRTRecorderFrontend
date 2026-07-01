@@ -8,11 +8,11 @@ export function createExpend(data) {
     })
 }
 
-export function getExpendList(params) {
+export function getExpendList(data) {
     return request({
         url: '/getExpendList',
-        method: 'GET',
-        params
+        method: 'POST',
+        data
     })
 }
 
