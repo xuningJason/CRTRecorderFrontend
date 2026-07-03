@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <div class="app-container">
         <div class="list-top">
             <div class="search-item">
@@ -126,11 +126,16 @@
                  <el-form-item label="备注：">
                     <el-input v-model="form.remark" clearable placeholder="请输入"></el-input>
                  </el-form-item>
-                 <el-form-item v-if="dialogTitle == '编辑项目'" label="文件：">
-                    <el-button type="default" @click="uploadClick">上传</el-button>
-                    <input ref="fileInput" type="file" accept=".zip,.rar,.7z" style="display: none;" @change="fileChange">
-                    <span class="file-name">{{ form.fileName }}</span>
-                    <span class="file-tips"><i class="el-icon-warning" style="color: #F56C6C"></i>请上传加密的压缩文件</span>
+                    <business-upload-field
+                      accept=".zip,.rar,.7z"
+                      button-text="选择压缩文件"
+                      :file-name="form.fileName"
+                      :file-types="['zip', 'rar', '7z']"
+                      :file-size="50"
+                      tip-text="支持点击选择或拖拽压缩文件到此处上传"
+                      @clear="clearProjectFile"
+                      @success="handleProjectFileUploadSuccess"
+                    />
                  </el-form-item>
              </el-form>
              <span slot="footer" class="dialog-footer">
@@ -183,16 +188,17 @@ import {
     deleteProject,
     getProjectDetail,
     updateProject,
-    uploadFile,
     updateProjectStatus,
     checkFileUrl,
     incomeAmount,
     backMoney,
     finishProject
 } from '@/api/project'
+import BusinessUploadField from '@/components/BusinessUploadField'
 import { mapGetters } from 'vuex'
 export default {
     name: 'Project',
+    components: { BusinessUploadField },
     data() {
         return {
             params: {
@@ -350,25 +356,13 @@ export default {
             this.$message.success('状态修改成功')
             this.getProjectList()
         },
-        uploadClick(){
-            this.$refs.fileInput.value = ""
-            this.$refs.fileInput.click()
+        clearProjectFile() {
+            this.$set(this.form, 'fileName', '')
+            this.$set(this.form, 'fileKey', '')
         },
-        async fileChange(e) {
-            const f = e.target.files && e.target.files[0]
-            if (!f) return
-            await this.uploadFile(f);
-        },
-        async uploadFile(file) {
-            try {
-                const form = new FormData()
-                form.append('file', file)
-                const { data } = await uploadFile(form)
-                this.$set(this.form, 'fileName', data.originalName)
-                this.$set(this.form, 'fileKey', data.objectKey)
-            } catch {
-                this.$message.error('上传文件失败')
-            }
+        handleProjectFileUploadSuccess(data) {
+            this.$set(this.form, 'fileName', data.originalName)
+            this.$set(this.form, 'fileKey', data.objectKey)
         },
         search() {
             this.getProjectList()

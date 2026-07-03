@@ -250,9 +250,16 @@
                     <el-input clearable v-model="form.remark" placeholder="请输入"></el-input>
                 </el-form-item>
                 <el-form-item label="附件凭证：" prop="fileKey">
-                    <el-button type="default" @click="uploadClick">上传</el-button>
-                    <input ref="fileInput" type="file" accept="image/*,application/pdf" style="display: none;" @change="fileChange">
-                    <span class="file-name">{{ form.fileName }}</span>
+                    <business-upload-field
+                      accept="image/*,application/pdf"
+                      button-text="选择附件凭证"
+                      :file-name="form.fileName"
+                      :file-types="['image/*', 'application/pdf']"
+                      :file-size="20"
+                      tip-text="支持点击选择或拖拽图片、PDF到此处上传"
+                      @clear="clearBusinessFile('file')"
+                      @success="handleBusinessFileUploadSuccess('file', $event)"
+                    />
                 </el-form-item>
             </el-form>
             <span slot="footer" class="dialog-footer">
@@ -263,9 +270,16 @@
         <el-dialog title="添加发票" :visible.sync="taxVisible" :close-on-click-modal="false" :center="true" destroy-on-close append-to-body @close="closeTaxDialog">
             <el-form :model="taxForm" ref="taxForm" :rules="taxRules">
                 <el-form-item label="发票：" prop="taxFileKey">
-                    <el-button @click="uploadTax">上传</el-button>
-                    <input ref="taxFileInput" type="file" accept="image/*,application/pdf" style="display: none;" @change="taxFileChange">
-                    <span>{{ taxForm.taxFileName }}</span>
+                    <business-upload-field
+                      accept="image/*,application/pdf"
+                      button-text="选择发票文件"
+                      :file-name="taxForm.taxFileName"
+                      :file-types="['image/*', 'application/pdf']"
+                      :file-size="20"
+                      tip-text="支持点击选择或拖拽图片、PDF到此处上传"
+                      @clear="clearBusinessFile('tax')"
+                      @success="handleBusinessFileUploadSuccess('tax', $event)"
+                    />
                 </el-form-item>
             </el-form>
             <span slot="footer" class="dialog-footer">
@@ -283,9 +297,16 @@
             </div>
             <el-form :model="payForm" ref="payForm" :rules="payRules">
                 <el-form-item label="回单：" prop="backFileKey">
-                    <el-button @click="uploadPayBack">上传</el-button>
-                    <input ref="payFileInput" type="file" accept="image/*,application/pdf" style="display: none;" @change="payFileChange">
-                    <span>{{ payForm.payFileName }}</span>
+                    <business-upload-field
+                      accept="image/*,application/pdf"
+                      button-text="选择回单文件"
+                      :file-name="payForm.payFileName"
+                      :file-types="['image/*', 'application/pdf']"
+                      :file-size="20"
+                      tip-text="支持点击选择或拖拽图片、PDF到此处上传"
+                      @clear="clearBusinessFile('pay')"
+                      @success="handleBusinessFileUploadSuccess('pay', $event)"
+                    />
                 </el-form-item>
             </el-form>
             <span slot="footer" class="dialog-footer">
@@ -329,11 +350,13 @@
 
 <script>
 import { getUserList } from '@/api/login'
-import { checkFileUrl, getProjectList, uploadFile } from '@/api/project'
+import { checkFileUrl, getProjectList } from '@/api/project'
 import { createExpend, getExpendList, deleteExpend, auditExpend, addTaxFile, makePayment, editRemark } from '@/api/expend'
+import BusinessUploadField from '@/components/BusinessUploadField'
 import { mapGetters } from 'vuex'
 export default {
     name: 'Project',
+    components: { BusinessUploadField },
     data() {
         return {
             wishAuditArr: [
@@ -616,53 +639,34 @@ export default {
             }
             this.viewVisible = true
         },
-        uploadPayBack() {
-            this.$refs.payFileInput.value = ''
-            this.$refs.payFileInput.click()
+        clearBusinessFile(type) {
+            if (type === 'file') {
+                this.$set(this.form, 'fileKey', '')
+                this.$set(this.form, 'fileName', '')
+                this.$refs.form && this.$refs.form.clearValidate('fileKey')
+            } else if (type === 'tax') {
+                this.$set(this.taxForm, 'taxFileKey', '')
+                this.$set(this.taxForm, 'taxFileName', '')
+                this.$refs.taxForm && this.$refs.taxForm.clearValidate('taxFileKey')
+            } else if (type === 'pay') {
+                this.$set(this.payForm, 'backFileKey', '')
+                this.$set(this.payForm, 'payFileName', '')
+                this.$refs.payForm && this.$refs.payForm.clearValidate('backFileKey')
+            }
         },
-        async payFileChange(e) {
-            const f = e.target.files && e.target.files[0]
-            if (!f) return
-            await this.uploadFile(f, 'pay')
-        },
-        uploadTax() {
-            this.$refs.taxFileInput.value = ''
-            this.$refs.taxFileInput.click()
-        },
-        async taxFileChange(e) {
-            const f = e.target.files && e.target.files[0]
-            if (!f) return
-            await this.uploadFile(f, 'tax');
-        },
-        uploadClick(){
-            this.$refs.fileInput.value = ""
-            this.$refs.fileInput.click()
-        },
-        async fileChange(e) {
-            const f = e.target.files && e.target.files[0]
-            if (!f) return
-            await this.uploadFile(f, 'file');
-        },
-        async uploadFile(file, t) {
-            try {
-                const form = new FormData()
-                form.append('file', file)
-                const { data } = await uploadFile(form)
-                if (t === 'file') {
-                    this.$set(this.form, 'fileKey', data.objectKey)
-                    this.$set(this.form, 'fileName', data.originalName)
-                    this.$refs.form.clearValidate('fileKey')
-                } else if (t === 'tax') {
-                    this.$set(this.taxForm, 'taxFileKey', data.objectKey)
-                    this.$set(this.taxForm, 'taxFileName', data.originalName)
-                    this.$refs.taxForm.clearValidate('taxFileKey')
-                } else if (t === 'pay') {
-                    this.$set(this.payForm, 'backFileKey', data.objectKey)
-                    this.$set(this.payForm, 'payFileName', data.originalName)
-                    this.$refs.payForm.clearValidate('backFileKey')
-                }
-            } catch {
-                this.$message.error('上传文件失败')
+        handleBusinessFileUploadSuccess(type, data) {
+            if (type === 'file') {
+                this.$set(this.form, 'fileKey', data.objectKey)
+                this.$set(this.form, 'fileName', data.originalName)
+                this.$refs.form && this.$refs.form.clearValidate('fileKey')
+            } else if (type === 'tax') {
+                this.$set(this.taxForm, 'taxFileKey', data.objectKey)
+                this.$set(this.taxForm, 'taxFileName', data.originalName)
+                this.$refs.taxForm && this.$refs.taxForm.clearValidate('taxFileKey')
+            } else if (type === 'pay') {
+                this.$set(this.payForm, 'backFileKey', data.objectKey)
+                this.$set(this.payForm, 'payFileName', data.originalName)
+                this.$refs.payForm && this.$refs.payForm.clearValidate('backFileKey')
             }
         },
         deleteExpend(id) {
