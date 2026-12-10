@@ -50,6 +50,10 @@ export function updateProject(data) {
 }
 
 // 编辑项目状态
+export function updateProjectWithContract(data) {
+    return request({ url: '/updateProjectWithContract', method: 'POST', data })
+}
+
 export function updateProjectStatus(params) {
     return request({
         url: '/updateProjectStatus',
@@ -65,6 +69,10 @@ export function incomeAmount(data) {
         method: 'POST',
         data
     })
+}
+
+export function getAnnualBackMoney(year) {
+    return request({ url: '/getAnnualBackMoney', method: 'GET', params: { year } })
 }
 
 export function backMoney(params) {

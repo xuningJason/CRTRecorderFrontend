@@ -123,9 +123,11 @@ export default {
   data() {
     return {
       typeArray: [
-        { id: 0, value: '采购' },
-        { id: 1, value: '差旅' },
-        { id: 2, value: '转入' }
+            { id: 0, value: '采购' },
+            { id: 1, value: '差旅' },
+            { id: 2, value: '转入' },
+            { id: 3, value: '市内出差车补' },
+            { id: 4, value: '市内出差饭补' },
       ],
       userList: [],
       params: {
@@ -238,7 +240,7 @@ export default {
       this.getRecordList(this.pageParams)
     },
     initParams(){
-      if (this.timeData.length) {
+      if (Array.isArray(this.timeData) && this.timeData.length === 2 && this.timeData[0] && this.timeData[1]) {
         this.params.startTime = this.timeData[0] + ' 00:00:00.000'
         this.params.endTime = this.timeData[1] + ' 23:59:59.999'
       } else {

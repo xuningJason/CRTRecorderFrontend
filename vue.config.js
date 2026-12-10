@@ -6,6 +6,7 @@ function resolve(dir) {
 }
 
 const CompressionPlugin = require('compression-webpack-plugin')
+const CopyWebpackPlugin = require('copy-webpack-plugin')
 
 const name = process.env.VUE_APP_TITLE || '若依管理系统' // 网页标题
 
@@ -60,6 +61,20 @@ module.exports = {
       }
     },
     plugins: [
+      new CopyWebpackPlugin([
+        {
+          from: resolve('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.js'),
+          to: 'pdf.worker.min.js'
+        },
+        {
+          from: resolve('node_modules/pdfjs-dist/cmaps'),
+          to: 'pdf-cmaps'
+        },
+        {
+          from: resolve('node_modules/pdfjs-dist/standard_fonts'),
+          to: 'pdf-standard-fonts'
+        }
+      ]),
       // http://doc.ruoyi.vip/ruoyi-vue/other/faq.html#使用gzip解压缩静态文件
       new CompressionPlugin({
         cache: false,                                  // 不启用文件缓存

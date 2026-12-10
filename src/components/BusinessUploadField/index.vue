@@ -7,10 +7,11 @@
       :before-upload="handleBeforeUpload"
       :disabled="disabled || uploading"
       :http-request="handleCustomUpload"
-      :limit="1"
-      :multiple="false"
+      :limit="uploadLimit"
+      :multiple="multiple"
       :on-exceed="handleExceed"
       :show-file-list="false"
+      ref="upload"
     >
       <div class="business-upload-field__inner">
         <i class="el-icon-upload2 business-upload-field__icon"></i>
@@ -27,13 +28,17 @@
       </div>
     </el-upload>
 
-    <div v-if="fileName" class="business-upload-field__file">
-      <span class="business-upload-field__file-name">{{ fileName }}</span>
+    <div
+      v-for="(name, index) in displayFileNames"
+      :key="`${name}-${index}`"
+      class="business-upload-field__file"
+    >
+      <span class="business-upload-field__file-name">{{ name }}</span>
       <el-button
         v-if="!disabled"
         type="text"
         class="business-upload-field__clear"
-        @click.stop="$emit('clear')"
+        @click.stop="handleClear(index)"
       >
         移除
       </el-button>
@@ -67,6 +72,10 @@ export default {
       type: String,
       default: ''
     },
+    fileNames: {
+      type: Array,
+      default: () => []
+    },
     fileSize: {
       type: Number,
       default: 20
@@ -75,6 +84,14 @@ export default {
       type: Array,
       default: () => []
     },
+    maxFiles: {
+      type: Number,
+      default: 20
+    },
+    multiple: {
+      type: Boolean,
+      default: false
+    },
     tipText: {
       type: String,
       default: ''
@@ -82,7 +99,21 @@ export default {
   },
   data() {
     return {
-      uploading: false
+      uploadingCount: 0
+    }
+  },
+  computed: {
+    displayFileNames() {
+      if (this.multiple) {
+        return this.fileNames
+      }
+      return this.fileName ? [this.fileName] : []
+    },
+    uploadLimit() {
+      return this.multiple ? this.maxFiles : 1
+    },
+    uploading() {
+      return this.uploadingCount > 0
     }
   },
   methods: {
@@ -129,10 +160,20 @@ export default {
       return true
     },
     handleExceed() {
-      this.$message.error('一次只能上传一个文件')
+      this.$message.error(this.multiple ? `最多上传 ${this.maxFiles} 个文件` : '一次只能上传一个文件')
+    },
+    handleClear(index) {
+      if (!this.multiple && this.$refs.upload) {
+        this.$refs.upload.clearFiles()
+      }
+      if (this.multiple) {
+        this.$emit('remove', index)
+      } else {
+        this.$emit('clear')
+      }
     },
     async handleCustomUpload(options) {
-      this.uploading = true
+      this.uploadingCount += 1
       try {
         const formData = new FormData()
         formData.append('file', options.file)
@@ -144,7 +185,7 @@ export default {
         options.onError(error)
         this.$message.error('上传失败')
       } finally {
-        this.uploading = false
+        this.uploadingCount = Math.max(0, this.uploadingCount - 1)
       }
     }
   }
@@ -210,6 +251,10 @@ export default {
   padding: 8px 12px;
   border-radius: 12px;
   background: rgba(47, 111, 237, 0.08);
+}
+
+.business-upload-field__file + .business-upload-field__file {
+  margin-top: 6px;
 }
 
 .business-upload-field__file-name {

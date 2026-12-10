@@ -31,11 +31,11 @@ export function auditExpend(id) {
     })
 }
 
-export function addTaxFile(params) {
+export function addTaxFile(data) {
     return request({
         url: '/addTaxFile',
-        method: 'GET',
-        params
+        method: 'POST',
+        data
     })
 }
 
@@ -53,4 +53,8 @@ export function editRemark(data) {
         method: 'POST',
         data
     })
+}
+
+export function replaceExpendAttachment(data) {
+    return request({ url: '/replaceExpendAttachment', method: 'POST', data })
 }
