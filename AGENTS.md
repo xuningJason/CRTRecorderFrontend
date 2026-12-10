@@ -34,6 +34,7 @@ Vue 2.6、Element UI 2.15、Vue Router、Vuex；Axios 请求后端；Vue CLI 4 /
 vue.config.js：生产路径 /administration/，输出 dist；开发默认端口 80，代理到 localhost:8080。VUE_APP_BASE_API 配置接口前缀。附件通过 GET /files/url?key= 获取 URL，POST /files/upload 上传。环境配置值应在部署时核实，不在此存储秘密。
 
 # Completed Work
+2026-12-10：README 精简为项目用途、本地运行、环境配置、生产部署和常用命令说明，已对照 package.json、vue.config.js 核实。本次仅修改文档。
 年度项目总额单独按所选年查询项目、不受项目名称及缺合同筛选限制；年度花费遍历全部可访问支出分页并按 createTime 本地年份累计，金额按分计算；回款表单新增 backDate（yyyy-MM-dd）。年度回款已按建议接口接入，真实后端待联调。
 项目列表合同总额、余额、回款，历史支出金额，支出列表及审核、打款提示统一使用 src/utils/amount.js 格式化；缺失值显示 --，历史总计原已保留两位小数。
 2026-11-24：修复合同“去处理”使用 Vue Router 3.4.9 不支持的 getRoutes 导致报错，改为按侧栏动态路由树解析路径，保留筛选参数。
@@ -46,7 +47,7 @@ vue.config.js：生产路径 /administration/，输出 dist；开发默认端口
 新增共享下载按钮并接入四个预览弹窗标题区；多附件使用当前 previewIndex 对应 key 命名，合同使用 URL 文件名；加载预览期间禁用按钮。
 
 # Work In Progress
-2026-12-10：发票管理增加支出金额列及金额上下限输入，查询参数 minAmount/maxAmount；依赖后端 getInvoiceList 返回 amount 并在分页前筛选，后端尚待修改和联调。
+2026-12-10：发票管理增加支出金额列及金额上下限输入，查询参数 minAmount/maxAmount；依赖后端 getInvoiceList 返回 amount 并在分页前筛选。用户确认前后端均已修改完成，真实接口联调结果尚未核实。
 2026-12-08：项目编辑弹窗增加合同金额差额影响余额及合同附件决定签约显示的说明；实际保存行为依赖新后端接口，仍待联调。
 2026-12-08：项目审核字段已并入编辑表单并移除审核按钮；使用新接口 POST /updateProjectWithContract，contract 为 null 表示不修改合同信息，否则传 amount、voucherNo、incomeDate、remark；返回 data.contractUpdateVersion=1 才视为成功。详情优先读取 populate 的 incomeId，否则使用列表中已填充的 incomeId；旧服务端不支持新接口，编辑保存暂不可用，待用户修改服务端并联调。保留原 status 控制回款和结题，签约显示按 fileKey。
 2026-12-08：用户要求签约状态根据合同附件判断，并合并审核与编辑、取消审核权限。列表状态和标签筛选已按 fileKey 判定；审核合并尚未完成：现有 incomeAmount 每次创建收入并累加余额，updateProject 不保存合同金额，需服务端支持安全的合同信息更新，避免重复加款。保留原审核入口待处理。
@@ -91,7 +92,7 @@ vue.config.js：生产路径 /administration/，输出 dist；开发默认端口
 2026-11-19 执行 npm.cmd run build:prod：失败，vue-cli-service 不存在。未进行浏览器及后端联调，不代表验证通过。
 
 # Current Development State
-当前分支 master，最近已有提交 150e1eb（文件上传支持拖拽修改）。开始本任务时已有未提交变更：package.json、src/api/expend.js、BusinessUploadField、expend/project/profile 页面及 vue.config.js；已有未跟踪 invoice API/页面、ExpendDetailDialog、PdfPreview 和 filePreview 工具。保留这些工作，不回滚或当作本次独立实现。此次新增本说明书及 PreviewDownloadButton，并在四个预览入口接入按钮。无 Git 提交。
+2026-12-10 核对：当前分支 main，最新提交 e7c57a6（move to github），之前为 150e1eb（文件上传支持拖拽修改）。本次文档任务开始时工作区干净；本次仅修改 README.md 和 AGENTS.md，未创建 Git 提交。历史未提交文件状态已过时，以当前 Git 状态为准。
 
 # Next Steps
 优先核对塔板控制系统历史支出全部 13 条、每页返回的 _id/amount/状态及分页行为，与用户手算逐条对账。
