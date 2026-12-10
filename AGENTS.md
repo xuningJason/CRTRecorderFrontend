@@ -3,6 +3,7 @@ CRTRecorderFrontend：库仑特记账管理系统前端，基于若依 Vue 管�
 
 # User Requirements
 附件预览弹窗需要下载当前正在预览的附件。项目必须持续维护本文件，跨会话恢复时先阅读并结合代码、Git 状态核对；不记录凭据。
+2026-12-10：清理未使用的若依遗留文件及依赖。用户明确确认原系统管理、系统监控、代码生成/表单构建、旧版首页均已停用，可删除；保留当前业务功能、记录查询、用户/角色/菜单管理及布局功能。
 
 # Requirement Changes
 2026-11-24：用户称后端已按建议修改，要求将无日期的历史回款归入 2026 年。
@@ -19,6 +20,7 @@ CRTRecorderFrontend：库仑特记账管理系统前端，基于若依 Vue 管�
 
 # Current Architecture
 Vue 2.6、Element UI 2.15、Vue Router、Vuex；Axios 请求后端；Vue CLI 4 / Webpack 构建；pdfjs-dist 渲染 PDF；file-saver 保存下载文件。
+后端 getAllRoutesByUser 提供菜单组件路径，src/store/modules/permission.js 使用 require.context 收集现有 views；不能仅凭没有静态 import 就认定页面或菜单图标未使用。src/views/system/user/profile/index.vue 实际是当前记录查询页面，必须保留。
 
 # Key Files and Modules
 - src/views/project.vue：项目及合同管理。
@@ -34,6 +36,7 @@ Vue 2.6、Element UI 2.15、Vue Router、Vuex；Axios 请求后端；Vue CLI 4 /
 vue.config.js：生产路径 /administration/，输出 dist；开发默认端口 80，代理到 localhost:8080。VUE_APP_BASE_API 配置接口前缀。附件通过 GET /files/url?key= 获取 URL，POST /files/upload 上传。环境配置值应在部署时核实，不在此存储秘密。
 
 # Completed Work
+2026-12-10：删除 115 个停用/无引用文件：原 system 页面（保留记录查询 index.vue）、monitor/tool/dashboard、index_v1、配套 API、字典/生成器工具、闲置组件/指令和三张图片。同步清除全局注册、导航栏无用 import、字典 store、旧角色授权路由及 Quill 构建配置。移除 13 项业务依赖；显式声明已有构建配置需要的 copy-webpack-plugin@5.1.2 和 html-webpack-plugin@3.2.0。本地 package-lock 已同步，但沿用仓库现有忽略规则，不纳入 Git。
 2026-12-10：README 精简为项目用途、本地运行、环境配置、生产部署和常用命令说明，已对照 package.json、vue.config.js 核实。本次仅修改文档。
 年度项目总额单独按所选年查询项目、不受项目名称及缺合同筛选限制；年度花费遍历全部可访问支出分页并按 createTime 本地年份累计，金额按分计算；回款表单新增 backDate（yyyy-MM-dd）。年度回款已按建议接口接入，真实后端待联调。
 项目列表合同总额、余额、回款，历史支出金额，支出列表及审核、打款提示统一使用 src/utils/amount.js 格式化；缺失值显示 --，历史总计原已保留两位小数。
@@ -64,6 +67,7 @@ vue.config.js：生产路径 /administration/，输出 dist；开发默认端口
 验证图片、PDF、切换附件后下载、下载失败提示及跨域存储访问。
 
 # Known Issues
+清理后仍保留动态菜单可引用的 SVG 图标、work.vue/task.vue 等业务页面、布局主题静态资源及 PDF 字体/CMap；不能在没有菜单配置证据的情况下继续删除。真实账号下各菜单和附件流程本次未联调。
 2026-11-26：用户确认历史支出总计疑问源于每页第 10 条被遮挡；统计口径不变，仍按项目全部分页支出累计。待真实页面确认第 10 条完整展示及总计。
 年度统计仅覆盖当前账号可访问数据；支出遍历全部分页可能较慢，按浏览器本地时区判断 createTime 年份；项目年份范围采用既有项目接口语义，需后端验证。回款提交依赖年度回款接口检查成功；实际服务及日期持久化尚未验证。
 合同提醒通过项目列表 partBHeadName 与登录用户 userName 去除首尾空格后完全匹配，项目负责人是自由文本，重名可能误判，需后端提供负责人用户 ID 才能可靠区分；还依赖项目列表 fileKey 和项目管理动态路由标题“项目管理”；项目查询沿用现有 2021 至 2100 时间范围，接口权限及真实数据需核对。总计依赖分页数据稳定且金额为元、最多两位小数；大量记录会产生多次请求。
@@ -76,9 +80,10 @@ vue.config.js：生产路径 /administration/，输出 dist；开发默认端口
 # Rejected / Failed Approaches
 合同提醒原按本人创建的支出关联项目统计，用户已纠正并废弃该范围。
 合同跳转原使用 this.$router.getRoutes()，Vue Router 3.4.9 无此方法，已替换为侧栏路由树解析。
-本次构建因依赖不可用失败，尚未进入源码编译。
+2026-12-10：npm 默认解析旧 ESLint peer 约束失败，改用 --legacy-peer-deps；依赖清理暴露 html-webpack-plugin 原依赖隐式提升的问题，补为直接开发依赖后生产构建通过。
 
 # Testing Status
+2026-12-10 清理：清理前后 npm.cmd run build:prod 均通过；静态检查 175 条本地引用未发现缺失，剩余组件和图片均有引用，git diff --check 通过。dist 全部文件（含 gzip、PDF 资源）从 11,195,343 降至 8,332,829 字节，减少约 25.6%；三个 JS 主包合计从 4,337.26 KiB 降至 2,248.41 KiB，减少约 48.2%。仍有原有 Browserslist/包体积警告，npm 提示旧 node-ipc 的 Node 版本范围；未把构建成功等同于登录后联调通过。
 2026-11-24：前端年度回款接入后生产构建通过；模拟验证 2026 年历史差额和其他年份不重复计数，真实接口与回款日期尚待联调。
 2026-11-24：年度统计主要变更生产构建通过；模拟验证跨页、跨年支出及项目空金额；回款禁用提示加入后再次构建通过，真实接口与后端回款日期未联调。
 2026-11-24：金额展示修改生产构建通过；浏览器真实数据展示待验证。
@@ -92,10 +97,10 @@ vue.config.js：生产路径 /administration/，输出 dist；开发默认端口
 2026-11-19 执行 npm.cmd run build:prod：失败，vue-cli-service 不存在。未进行浏览器及后端联调，不代表验证通过。
 
 # Current Development State
-2026-12-10 核对：当前分支 main，最新提交 e7c57a6（move to github），之前为 150e1eb（文件上传支持拖拽修改）。本次文档任务开始时工作区干净；本次仅修改 README.md 和 AGENTS.md，未创建 Git 提交。历史未提交文件状态已过时，以当前 Git 状态为准。
+2026-12-10 清理任务：当前分支 main，最新已有提交 c50d95f（更新readme）。任务开始时工作区干净；当前清理删除、入口和依赖调整、说明文档均为未提交修改，未创建 Git 提交。dist 已重新生产构建；本地依赖已同步。
 
 # Next Steps
-优先核对塔板控制系统历史支出全部 13 条、每页返回的 _id/amount/状态及分页行为，与用户手算逐条对账。
+清理后优先用真实账号验证登录、所有业务菜单、记录查询导出、附件上传/预览/下载及布局设置。后端菜单如仍保存已停用的 system/monitor/tool/index_v1 路径，应同步停用对应菜单；本次未改后端。
 先对接回款日期持久化和年度汇总接口，恢复回款提交并联调跨年、历史无日期数据；验证项目和支出的年份口径与权限。
 验证历史支出跨页总和与合同查看；以实际账号核对本人负责的缺合同项目数量、跳转和上传后的列表刷新。
 0. 用真实后端验证项目历史支出跨年份、分页及空结果。

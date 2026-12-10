@@ -11,6 +11,8 @@ npm install
 npm run dev
 ```
 
+较新版本 npm 如遇到旧工具链的依赖版本冲突，可使用 `npm install --legacy-peer-deps` 安装。
+
 默认访问 http://localhost:80，以终端实际输出地址为准。需要连接可用的后端服务：
 
 - `.env.development`：开发环境接口地址（`VUE_APP_BASE_API`）。
