@@ -1,6 +1,7 @@
 ﻿<template>
     <div class="app-container">
-        <div class="list-top">
+        <query-panel>
+<div class="list-top">
             <div class="search-item">
                 <span class="search-label">年份：</span>
                 <el-date-picker v-model="searchDoneTime" type="year" placeholder="请选择时间节点" :clearable="false" value-format="yyyy"></el-date-picker>
@@ -12,16 +13,21 @@
             <el-button type="primary" style="width: 120px;" @click="search">查询</el-button>
             <el-button style="width: 120px;" @click="addProject">新增项目</el-button>
         </div>
+</query-panel>
+<div class="project-workspace">
+        <div class="annual-summary">
+            <h3 class="annual-summary__title">年度统计</h3>
+            <div class="annual-summary__item"><span>{{ summaryYear }} 年项目总额</span><strong>{{ annualProjectTotal === null ? '统计中或暂不可用' : '¥ ' + formatAmount(annualProjectTotal) }}</strong></div>
+            <div class="annual-summary__item"><span>{{ summaryYear }} 年花费</span><strong>{{ annualExpendTotal === null ? '统计中或暂不可用' : '¥ ' + formatAmount(annualExpendTotal) }}</strong></div>
+            <div class="annual-summary__item"><span>{{ summaryYear }} 年回款</span><strong>{{ annualBackTotal === null ? '统计中或暂不可用' : '¥ ' + formatAmount(annualBackTotal) }}</strong></div>
+            <div class="annual-summary__item"><span>回款率</span><strong>{{ annualProjectTotal === null || annualBackTotal === null ? '统计中或暂不可用' : annualProjectTotal === 0 ? '--' : (annualBackTotal / annualProjectTotal * 100).toFixed(2) + '%' }}</strong></div>
+        </div>
+<div class="project-results">
         <div class="project-status-filter" role="tablist" aria-label="项目签约状态">
             <div class="project-status-tabs">
                 <button v-for="item in statusTabs" :key="item.label" type="button" role="tab" :aria-selected="statusFilter === item.value" :class="{ active: statusFilter === item.value }" @click="statusFilter = item.value">{{ item.label }}</button>
                 <span class="project-status-indicator" :style="{ transform: `translateX(${statusFilter === null ? 0 : statusFilter === 1 ? 100 : 200}%)` }"></span>
             </div>
-        </div>
-        <div class="annual-summary">
-            <div class="annual-summary__item"><span>{{ summaryYear }} 年项目总额</span><strong>{{ annualProjectTotal === null ? '统计中或暂不可用' : '¥ ' + formatAmount(annualProjectTotal) }}</strong></div>
-            <div class="annual-summary__item"><span>{{ summaryYear }} 年花费</span><strong>{{ annualExpendTotal === null ? '统计中或暂不可用' : '¥ ' + formatAmount(annualExpendTotal) }}</strong></div>
-            <div class="annual-summary__item"><span>{{ summaryYear }} 年回款</span><strong>{{ annualBackTotal === null ? '统计中或暂不可用' : '¥ ' + formatAmount(annualBackTotal) }}</strong></div>
         </div>
         <el-alert v-if="missingContractProjectIds.length" title="当前仅显示本人负责且未上传合同的项目" type="warning" :closable="false" show-icon><el-button type="text" @click="clearContractFilter">解除筛选</el-button></el-alert>
         <div class="list-box">
@@ -125,7 +131,8 @@
                 </el-table-column>
             </el-table>
         </div>
-        <el-dialog :title="historyProjectName + ' - 历史支出'" :visible.sync="historyVisible" custom-class="history-dialog" class="history-dialog-wrapper" width="calc(100vw - 32px)" append-to-body @close="closeExpendHistory">
+        </div></div>
+<el-dialog :title="historyProjectName + ' - 历史支出'" :visible.sync="historyVisible" custom-class="history-dialog" class="history-dialog-wrapper" width="calc(100vw - 32px)" append-to-body @close="closeExpendHistory">
             <div class="history-contract">合同文件：<el-button v-if="historyContractKey" type="text" @click="checkFile(historyContractKey)">查看</el-button><span v-else>无</span></div>
             <div class="history-table-wrap">
                 <el-table v-loading="historyLoading" :data="historyRows" height="100%" stripe empty-text="暂无支出记录">
@@ -762,7 +769,7 @@ export default {
                 partAHeadName: data.partAHeadName || '',
                 partBHeadName: data.partBHeadName || '',
                 remark: data.remark || '',
-                fileName: data.fileName || '',
+                fileName: data.fileName || (data.fileKey ? String(data.fileKey).split('/').pop() : ''),
                 fileKey: data.fileKey || ''
             }
             this.dialogTitle = '编辑项目'
@@ -773,8 +780,15 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.project-workspace { display: flex; gap: 20px; flex: 1; min-width: 0; min-height: 0; }
+.project-results { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.project-workspace .annual-summary { width: 240px; flex: none; overflow-y: auto; display: flex; flex-direction: column; gap: 0; margin: 0; padding: 8px 16px; border: 1px solid var(--crt-border, #e4eaf2); border-radius: 16px; background: #fff; }
+.project-workspace .annual-summary__item { flex: none; text-align: center; padding: 28px 0; border: 0; border-radius: 0; background: transparent; }
+.project-workspace .annual-summary__item + .annual-summary__item { border-top: 1px solid #edf1f7; }
+@media (max-width: 1000px) { .project-workspace { flex-direction: column; } .project-workspace .annual-summary { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .contract-edit-tip { margin-bottom: 18px; }
-.project-status-filter { margin-bottom: 14px; border-bottom: 2px solid #e4e7ed; }
+.annual-summary__title { width: fit-content; align-self: flex-start; justify-self: start; flex: none; grid-column: 1 / -1; margin: 0; padding: 16px 0 6px; border-bottom: 4px solid #409eff; color: #303e56; font-size: 17px; font-weight: 600; text-align: left; }
+.project-status-filter { flex: none; margin-bottom: 14px; border-bottom: 2px solid #e4e7ed; }
 .project-status-tabs { position: relative; display: inline-flex; }
 .project-status-tabs button { width: 88px; height: 42px; border: 0; background: transparent; color: #303133; cursor: pointer; font-size: 14px; transition: color .25s; }
 .project-status-tabs button:hover, .project-status-tabs button.active { color: #409eff; }
@@ -784,7 +798,11 @@ export default {
 .annual-summary__item { padding: 14px 18px; border: 1px solid var(--crt-border, #e4eaf2); border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
 .annual-summary__item span { font-size: 13px; color: #7a8798; }
 .annual-summary__item strong { font-size: 20px; color: #303e56; overflow-wrap: anywhere; }
-@media (max-width: 700px) { .annual-summary { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) {
+  .project-workspace .annual-summary__item + .annual-summary__item { border-top: 0; }
+  .project-workspace .annual-summary__item:nth-of-type(n + 3) { border-top: 1px solid #edf1f7; }
+  .project-workspace .annual-summary__item:nth-of-type(even) { border-left: 1px solid #edf1f7; }
+}
 
 .history-dialog-wrapper ::v-deep .history-dialog {
   max-width: 1800px;
@@ -830,15 +848,12 @@ export default {
   .list-box {
     flex: 1;
     display: flex;
-    min-height: 420px;
+    min-height: 0;
 
     .el-table {
       flex: 1;
 
-      ::v-deep .el-table__body-wrapper {
-        height: calc(100% - 48px) !important;
-        overflow-y: auto;
-      }
+      min-height: 0;
     }
   }
 }

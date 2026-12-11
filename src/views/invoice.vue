@@ -1,6 +1,7 @@
 <template>
   <div class="app-container invoice-page">
-    <div class="list-top">
+    <query-panel>
+<div class="list-top">
       <div class="search-item date-search-item">
         <span class="search-label">开票日期：</span>
         <el-date-picker
@@ -52,6 +53,7 @@
         @click="downloadSelected"
       >下载</el-button>
     </div>
+</query-panel>
 
     <div class="list-box">
       <el-table

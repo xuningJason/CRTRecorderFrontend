@@ -1,6 +1,7 @@
 <template>
     <div class="app-container">
-        <div class="list-top">
+        <query-panel>
+<div class="list-top">
             <div class="search-item">
                 <span class="search-label">项目：</span>
                 <el-input v-model="params.projectName" clearable placeholder="请输入"></el-input>
@@ -23,6 +24,7 @@
             <el-button type="primary" style="width: 120px;" @click="search">查询</el-button>
             <el-button type="default" style="width: 120px;" @click="addMission">新增任务</el-button>
         </div>
+</query-panel>
         <div class="list-box">
             <el-table
                 :data="tableData"

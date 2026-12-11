@@ -1,4 +1,6 @@
 import Vue from 'vue'
+import QueryPanel from '@/components/QueryPanel.vue'
+Vue.component('QueryPanel', QueryPanel)
 
 import Cookies from 'js-cookie'
 

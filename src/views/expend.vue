@@ -1,6 +1,7 @@
 ﻿<template>
     <div class="app-container">
-        <div class="list-top">
+        <query-panel>
+<div class="list-top">
             <div class="search-item date-search-item">
                 <span class="search-label">支出日期：</span>
                 <el-date-picker
@@ -49,6 +50,7 @@
             <el-button type="primary" style="width: 104px;" @click="search">查询</el-button>
             <el-button style="width: 104px;" @click="addExpend">新增支出</el-button>
         </div>
+</query-panel>
         <el-alert v-if="missingInvoiceMode" title="当前仅显示本人创建且未上传发票的支出" type="warning" :closable="false" show-icon>
             <el-button type="text" @click="clearMissingInvoiceFilter">解除筛选</el-button>
         </el-alert>

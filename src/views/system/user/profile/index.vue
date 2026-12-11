@@ -1,6 +1,7 @@
 <template>
   <div class="app-container">
-    <div class="list-top">
+    <query-panel>
+<div class="list-top">
       <div class="search-item">
         <span class="search-label">用户名：</span>
         <el-select v-model="params.phone" filterable clearable :disabled="!editable" placeholder="请选择用户">
@@ -40,6 +41,7 @@
       <el-button type="primary" style="width: 120px;" @click="search">查询</el-button>
         <el-button style="width: 120px;" @click="exportXlsx">导出</el-button>
     </div>
+</query-panel>
 
     <div class="list-box">
       <el-table

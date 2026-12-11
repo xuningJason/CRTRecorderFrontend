@@ -1,9 +1,9 @@
 <template>
     <div class="app-container">
-        <div class="search-box">
+        <query-panel><div class="search-box">
             <span>节点时间：</span>
             <el-date-picker v-model="searchDoneTime" type="year" placeholder="请选择时间节点" :clearable="false" value-format="yyyy" @change="changeDoneTime"></el-date-picker>
-        </div>
+        </div></query-panel>
         <div class="task-content">
         <div class="task-box">
             <div class="task-b task-box-l">

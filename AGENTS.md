@@ -36,6 +36,10 @@ Vue 2.6、Element UI 2.15、Vue Router、Vuex；Axios 请求后端；Vue CLI 4 /
 vue.config.js：生产路径 /administration/，输出 dist；开发默认端口 80，代理到 localhost:8080。VUE_APP_BASE_API 配置接口前缀。附件通过 GET /files/url?key= 获取 URL，POST /files/upload 上传。环境配置值应在部署时核实，不在此存储秘密。
 
 # Completed Work
+2026-12-11：统计大卡片“年度统计”标题左对齐，底部间距 6px；4px 蓝色底线与文字同宽，兼容窄屏两列布局。
+2026-12-11：左侧年度统计合并为一张圆角大卡片，内部用分隔线区分四项指标，金额居中；窄屏使用卡片内两列布局。SCSS 编译及 diff 检查通过，视觉效果待浏览器确认。
+2026-12-11 布局修正：QueryPanel 外层统一背景、边框和圆角，展开内容去掉独立卡片边框/外边距。项目 workspace/results/list-box 设置 min-height:0，取消列表 420px 最小高度及写死的表体高度，保留 Element UI 自身滚动高度计算；统计侧栏允许纵向滚动。实际浏览器底部数据可达性待验证。
+2026-12-11：项目页统计移到左侧，右侧为签约标签和列表；窄屏改为上下布局。新增回款率（年度回款 / 年度项目总额，百分比两位小数，总额为 0 显示 --）。QueryPanel 统一用于项目、支出、发票、任务、记录查询及 work/task 顶部查询栏，默认折叠并保留输入状态；纯新增操作栏不折叠。编辑项目兼容历史合同只有 fileKey 无 fileName，使用 key 末段回显文件名。
 2026-12-10：删除 115 个停用/无引用文件：原 system 页面（保留记录查询 index.vue）、monitor/tool/dashboard、index_v1、配套 API、字典/生成器工具、闲置组件/指令和三张图片。同步清除全局注册、导航栏无用 import、字典 store、旧角色授权路由及 Quill 构建配置。移除 13 项业务依赖；显式声明已有构建配置需要的 copy-webpack-plugin@5.1.2 和 html-webpack-plugin@3.2.0。本地 package-lock 已同步，但沿用仓库现有忽略规则，不纳入 Git。
 2026-12-10：README 精简为项目用途、本地运行、环境配置、生产部署和常用命令说明，已对照 package.json、vue.config.js 核实。本次仅修改文档。
 年度项目总额单独按所选年查询项目、不受项目名称及缺合同筛选限制；年度花费遍历全部可访问支出分页并按 createTime 本地年份累计，金额按分计算；回款表单新增 backDate（yyyy-MM-dd）。年度回款已按建议接口接入，真实后端待联调。
@@ -97,6 +101,7 @@ vue.config.js：生产路径 /administration/，输出 dist；开发默认端口
 2026-11-19 执行 npm.cmd run build:prod：失败，vue-cli-service 不存在。未进行浏览器及后端联调，不代表验证通过。
 
 # Current Development State
+2026-12-11：本次开始时工作区干净，最新提交 4501381（delete useless components）。本次布局和查询栏变更未提交；浏览器实际布局及历史合同回显仍待真实数据验证。
 2026-12-10 清理任务：当前分支 main，最新已有提交 c50d95f（更新readme）。任务开始时工作区干净；当前清理删除、入口和依赖调整、说明文档均为未提交修改，未创建 Git 提交。dist 已重新生产构建；本地依赖已同步。
 
 # Next Steps
