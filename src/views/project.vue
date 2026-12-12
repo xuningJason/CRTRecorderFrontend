@@ -1,4 +1,4 @@
-﻿<template>
+<template>
     <div class="app-container">
         <query-panel>
 <div class="list-top">
@@ -25,7 +25,7 @@
 <div class="project-results">
         <div class="project-status-filter" role="tablist" aria-label="项目签约状态">
             <div class="project-status-tabs">
-                <button v-for="item in statusTabs" :key="item.label" type="button" role="tab" :aria-selected="statusFilter === item.value" :class="{ active: statusFilter === item.value }" @click="statusFilter = item.value">{{ item.label }}</button>
+                <button v-for="item in statusTabs" :key="item.label" type="button" role="tab" :aria-selected="statusFilter === item.value" :class="{ active: statusFilter === item.value, signed: item.value === 1, unsigned: item.value === 0 }" @click="statusFilter = item.value">{{ item.label }}</button>
                 <span class="project-status-indicator" :style="{ transform: `translateX(${statusFilter === null ? 0 : statusFilter === 1 ? 100 : 200}%)` }"></span>
             </div>
         </div>
@@ -36,12 +36,7 @@
                 height="100%"
                 stripe
             >
-                <el-table-column
-                    label="序号"
-                    align="center"
-                    type="index"
-                    width="50"
-                ></el-table-column>
+                
                 <el-table-column
                     prop="projectName"
                     show-overflow-tooltip
@@ -49,18 +44,8 @@
                     label="项目"
                     min-width="200"
                 ><template slot-scope="scope"><el-button type="text" @click="openExpendHistory(scope.row)">{{ scope.row.projectName }}</el-button></template></el-table-column>
-                <el-table-column
-                    label="部门"
-                    align="center"
-                    prop="departmentName"
-                    show-overflow-tooltip
-                ></el-table-column>
-                <el-table-column
-                    label="客户"
-                    align="center"
-                    prop="partAHeadName"
-                    show-overflow-tooltip
-                ></el-table-column>
+                
+                
                 <el-table-column
                     label="项目负责人"
                     align="center"
@@ -85,55 +70,34 @@
                     align="center"
                     prop="backMoney"
                 ><template slot-scope="scope">{{ formatAmount(scope.row.backMoney) }}</template></el-table-column>
-                <el-table-column
-                    label="合同编号"
-                    show-overflow-tooltip
-                    align="center"
-                >
-                    <template slot-scope="scope">
-                        <span>{{ scope.row.incomeId && scope.row.incomeId.voucherNo }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                    label="合同文件"
-                    align="center"
-                >
-                    <template slot-scope="scope">
-                        <el-button type="text" :disabled="!scope.row.fileKey" style="color: #67C23A;" @click="checkFile(scope.row.fileKey)">查看</el-button>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                    label="状态"
-                    align="center"
-                >
-                    <template slot-scope="scope">
-                        <span>{{ scope.row.fileKey ? '已签' : '未签' }}</span>
-                    </template>
-                </el-table-column>
-                <el-table-column
-                    label="备注"
-                    align="center"
-                    prop="remark"
-                    show-overflow-tooltip
-                ></el-table-column>
-                <el-table-column
-                    label="操作"
-                    align="center"
-                    fixed="right"
-                    min-width="150"
-                >
-                    <template slot-scope="scope">
-                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.status === 0" style="color: #cf9236" @click="backMoney(scope.row._id)">回款</el-button>
-                        <el-button type="text" v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="scope.row.status !== 1" @click="finishProject(scope.row._id)">结题</el-button>
-                        <el-button type="text" style="color: #67C23A;" @click="editProject(scope.row)">编辑</el-button>
-<!--                        <el-button type="text" style="color: #F56C6C;" @click="deleteProject(scope.row._id)">删除</el-button>-->
-                    </template>
-                </el-table-column>
+                
+                
+                
+                
+                
             </el-table>
         </div>
         </div></div>
-<el-dialog :title="historyProjectName + ' - 历史支出'" :visible.sync="historyVisible" custom-class="history-dialog" class="history-dialog-wrapper" width="calc(100vw - 32px)" append-to-body @close="closeExpendHistory">
-            <div class="history-contract">合同文件：<el-button v-if="historyContractKey" type="text" @click="checkFile(historyContractKey)">查看</el-button><span v-else>无</span></div>
+<el-dialog :title="historyProjectName + ' - 项目详情与历史支出'" :visible.sync="historyVisible" custom-class="history-dialog" class="history-dialog-wrapper" width="calc(100vw - 32px)" append-to-body @close="closeExpendHistory">
+            <div class="project-detail-summary" v-if="historyProject">
+                <div class="project-detail-grid">
+                    <div><b>部门：</b>{{ historyProject.departmentName || '--' }}</div>
+                    <div><b>客户：</b>{{ historyProject.partAHeadName || '--' }}</div>
+                    <div><b>项目负责人：</b>{{ historyProject.partBHeadName || '--' }}</div>
+                    <div><b>合同编号：</b>{{ historyProject.incomeId && historyProject.incomeId.voucherNo || '--' }}</div>
+                    <div><b>合同总额：</b>{{ formatAmount(historyProject.incomeId && historyProject.incomeId.amount) }}</div>
+                    <div><b>项目余额：</b>{{ formatAmount(historyProject.balance) }}</div>
+                    <div><b>回款：</b>{{ formatAmount(historyProject.backMoney) }}</div>
+                    <div><b>状态：</b>{{ historyProject.fileKey ? '已签' : '未签' }}</div>
+                    <div><b>合同文件：</b><el-button v-if="historyProject.fileKey" type="text" @click="checkFile(historyProject.fileKey)">查看</el-button><span v-else>无</span></div>
+                </div>
+                <div class="project-detail-remark"><b>备注：</b>{{ historyProject.remark || '--' }}</div>
+                <div class="project-detail-actions">
+                    <el-button v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="historyProject.status === 0" size="small" @click="historyVisible=false; backMoney(historyProject._id)">回款</el-button>
+                    <el-button v-if="roles.indexOf('DEFAULT_AUDIT') > -1" :disabled="historyProject.status !== 1" size="small" @click="historyVisible=false; finishProject(historyProject._id)">结题</el-button>
+                    <el-button type="primary" size="small" @click="historyVisible=false; editProject(historyProject)">编辑项目</el-button>
+                </div>
+            </div>
             <div class="history-table-wrap">
                 <el-table v-loading="historyLoading" :data="historyRows" height="100%" stripe empty-text="暂无支出记录">
                     <el-table-column label="创建人" min-width="100" show-overflow-tooltip><template slot-scope="scope">{{ scope.row.createUser && scope.row.createUser.userName || '--' }}</template></el-table-column>
@@ -282,7 +246,7 @@ export default {
             summaryYear: new Date().getFullYear().toString(), annualProjectTotal: null, annualExpendTotal: null, annualBackTotal: null, backApiReady: false, backSubmitting: false, annualRequestId: 0,
             historyPreviewVisible: false, historyPreviewLoading: false, historyPreviewFiles: [], historyPreviewIndex: 0, historyPreviewUrl: '', historyPreviewType: '', historyPreviewRequestId: 0,
             missingContractProjectIds: [],
-            historyContractKey: '', historySum: null, historySumLoading: false, historySumRequestId: 0,
+            historyProject: null, historyContractKey: '', historySum: null, historySumLoading: false, historySumRequestId: 0,
             historyVisible: false, historyLoading: false, historyProjectId: '', historyProjectName: '', historyRows: [], historyPage: 1, historyPageSize: 10, historyTotal: 0, historyRequestId: 0,
             params: {
                 projectName: '',
@@ -499,6 +463,7 @@ export default {
             this.historyPreviewType = ''
         },
         openExpendHistory(row) {
+            this.historyProject = row
             this.historyProjectId = row._id
             this.historyProjectName = row.projectName
             this.historyContractKey = row.fileKey || ''
@@ -790,8 +755,13 @@ export default {
 .annual-summary__title { width: fit-content; align-self: flex-start; justify-self: start; flex: none; grid-column: 1 / -1; margin: 0; padding: 16px 0 6px; border-bottom: 4px solid #409eff; color: #303e56; font-size: 17px; font-weight: 600; text-align: left; }
 .project-status-filter { flex: none; margin-bottom: 14px; border-bottom: 2px solid #e4e7ed; }
 .project-status-tabs { position: relative; display: inline-flex; }
-.project-status-tabs button { width: 88px; height: 42px; border: 0; background: transparent; color: #303133; cursor: pointer; font-size: 14px; transition: color .25s; }
+.project-status-tabs button { width: 88px; height: 42px; border: 0; background: #eef5ff; color: #303133; cursor: pointer; font-size: 14px; transition: color .25s, background-color .25s; }
 .project-status-tabs button:hover, .project-status-tabs button.active { color: #409eff; }
+.project-status-tabs button.active { background: #c6e2ff; }
+.project-status-tabs button.signed { background: #e8f5e9; color: #276438; }
+.project-status-tabs button.signed.active { background: #a5d6a7; color: #174d27; }
+.project-status-tabs button.unsigned { background: #fff8d9; color: #806000; }
+.project-status-tabs button.unsigned.active { background: #f5d66f; color: #604600; }
 .project-status-tabs button:focus-visible { outline: 2px solid #409eff; outline-offset: -3px; }
 .project-status-indicator { position: absolute; bottom: -2px; left: 0; width: 88px; height: 2px; background: #409eff; transition: transform .3s ease; }
 .annual-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; }
@@ -815,6 +785,12 @@ export default {
   .el-table .cell { padding-left: 6px; padding-right: 6px; overflow-wrap: anywhere; }
 }
 .history-contract { margin-bottom: 10px; color: #606266; }
+.project-detail-summary { flex-shrink: 0; max-height: 30vh; overflow: auto; padding: 14px 16px; margin-bottom: 12px; background: #f5f8fc; border-radius: 8px; }
+.project-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; overflow-wrap: anywhere; }
+.project-detail-summary b { font-weight: 500; color: #606266; }
+.project-detail-remark { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.project-detail-actions { margin-top: 12px; }
+@media (max-width: 768px) { .project-detail-grid { grid-template-columns: 1fr; } }
 .history-table-wrap { flex: 1; min-height: 0; }
 .history-table-wrap .el-table { height: 100% !important; }
 .history-footer { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
